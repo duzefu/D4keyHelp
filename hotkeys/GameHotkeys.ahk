@@ -5,26 +5,16 @@
 *F3::AutoTransmute()
 #MaxThreadsPerHotkey 1
 
-Tab::{
-    global isRunning, isPaused
-
-    ; 发送原始Tab键
-    Send "{Tab}"
-
-    ; 如果宏未运行，不做其他处理
-    if !isRunning
-        return
-
-    ; 切换暂停状态
-    isPaused := !isPaused
-
-    if isPaused {
-        StopAllTimers()
-        UpdateStatus("paused", L("bar.macroPaused"))
-    } else {
-        StartAllTimers()
-        UpdateStatus("running", L("bar.macroResumed"))
-    }
+; Tab：开/关地图时暂停/继续宏
+;   ~ ：原生 Tab 直接放行给游戏（不再由脚本补发，避免顺序/丢键问题）
+;   * ：按住 Shift/Ctrl/Alt 时也触发。之前写成 Tab:: 时，只要修饰键处于按下状态
+;       （开启 Shift 选项时 SendKey 会短暂按住 Shift，玩家也可能按着 Shift），
+;       热键就不触发而 Tab 照样进游戏 —— 地图打开了宏却没暂停，之后暂停状态整体反相
+;   防抖：按住期间的自动连发、按键抖动都只算一次（见 HotkeyDebounceAccept）
+~*Tab::{
+    global HOTKEY_DEBOUNCE_TAB_MS
+    if HotkeyDebounceAccept("Tab", HOTKEY_DEBOUNCE_TAB_MS)
+        ToggleTabPause()
 }
 
 ; 添加鼠标钩子监听

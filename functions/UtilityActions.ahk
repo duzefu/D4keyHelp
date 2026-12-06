@@ -540,7 +540,8 @@ AutoTransmute(*) {
         DebugLog("自动嬗变失败: " err.Message)
     } finally {
         isAutoTransmuting := false
-        if shouldResume && isRunning {
+        ; 嬗变期间按 Tab 暂停了的话保持暂停，不要擅自恢复定时器
+        if shouldResume && isRunning && !isPaused {
             StartAllTimers()
             DebugLog("自动嬗变：已恢复宏定时器")
         }

@@ -5,12 +5,50 @@
  */
 CheckWindow() {
     static lastState := false
+    static lastHookRefresh := 0
     currentState := WinActive("ahk_class Diablo IV Main Window Class")
 
     if (currentState != lastState) {
         OnWindowChange(currentState)
         lastState := currentState
+        ; 切回游戏时重装一次钩子
+        if (currentState && RefreshInputHooks("窗口激活"))
+            lastHookRefresh := A_TickCount
     }
+
+    ; 游戏在前台时每 30 秒重装一次钩子（见 RefreshInputHooks 的说明）
+    if (currentState && A_TickCount - lastHookRefresh > 30000) {
+        if RefreshInputHooks("定期")
+            lastHookRefresh := A_TickCount
+    }
+}
+
+/**
+ * 强制重装键盘/鼠标低级钩子
+ * F1(*F1)、Tab、左右键这些热键都依赖低级钩子。游戏把 CPU 占满时，钩子回调一旦超时，
+ * Windows 会静默摘掉钩子（不通知程序），之后这些热键全部失灵，直到重启脚本。
+ * 其它程序（游戏覆盖层、输入法等）后装的钩子也会排在我们前面。
+ * 强制重装能把钩子恢复并重新排到最前面。
+ * 有键按住时跳过，避免重装瞬间丢掉松开事件导致状态错乱。
+ * @param {String} reason - 日志用的触发原因
+ * @returns {Boolean} 是否完成了重装
+ */
+RefreshInputHooks(reason) {
+    for key in ["LButton", "RButton", "Tab", "Shift", "Ctrl", "Alt"] {
+        if GetKeyState(key)
+            return false
+    }
+
+    try {
+        InstallKeybdHook(true, true)
+        InstallMouseHook(true, true)
+    } catch as err {
+        LogError("重装输入钩子失败: " err.Message)
+        return false
+    }
+
+    DebugLog("已重装键盘/鼠标钩子(" reason ")", 2)
+    return true
 }
 
 /**

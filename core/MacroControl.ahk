@@ -55,6 +55,29 @@ ToggleMacro(*) {
 }
 
 /**
+ * Tab（开/关地图）切换暂停
+ * 宏未运行时不处理；同时清掉"鼠标点击临时暂停"，避免两种暂停状态叠在一起
+ */
+ToggleTabPause() {
+    global isRunning, isPaused, temporaryPaused
+
+    if !isRunning
+        return
+
+    isPaused := !isPaused
+    temporaryPaused := false
+
+    if isPaused {
+        StopAllTimers()
+        UpdateStatus("paused", L("bar.macroPaused"))
+    } else {
+        StartAllTimers()
+        UpdateStatus("running", L("bar.macroResumed"))
+    }
+    DebugLog("Tab 切换暂停: " . (isPaused ? "暂停" : "继续"))
+}
+
+/**
  * 切换Shift键状态
  */
 ToggleShift(*) {

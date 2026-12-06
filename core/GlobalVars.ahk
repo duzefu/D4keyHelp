@@ -28,6 +28,14 @@ global compassEnabled := false       ; 罗盘专用功能状态变量
 global compassPaused := false        ; 罗盘操作时的暂停状态
 global isAutoTransmuting := false    ; 自动嬗变运行状态（F3再次按下可取消）
 
+; 热键防抖（见 core/HotkeyManager.ahk 的 HotkeyDebounceAccept）
+global HOTKEY_DEBOUNCE_STARTSTOP_MS := 300   ; 启停键两次生效的最小间隔
+global HOTKEY_DEBOUNCE_TAB_MS := 150         ; Tab 两次生效的最小间隔
+global HOTKEY_HOLD_TIMEOUT_MS := 1500        ; 按住超过这么久仍没检测到松开，就强制解锁（防止松开事件丢失导致热键锁死）
+global hotkeyDebounceHeld := Map()           ; 键名 -> 是否处于"已触发、等待松开"状态
+global hotkeyDebounceLast := Map()           ; 键名 -> 上次生效时间
+global hotkeyDebounceTimers := Map()         ; 键名 -> 检测松开的定时器
+
 ; 技能模式常量
 global SKILL_MODE_CLICK := 1    ; 连点模式
 global SKILL_MODE_BUFF := 2     ; 维持BUFF模式

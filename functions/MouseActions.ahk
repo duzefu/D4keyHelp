@@ -286,8 +286,8 @@ CompassClick() {
         if (!InterruptibleSleep(2000))
             return
 
-        ; 7. 恢复所有宏运行
-        if (isRunning && compassPaused) {
+        ; 7. 恢复所有宏运行（期间按 Tab 暂停了就保持暂停）
+        if (isRunning && !isPaused && compassPaused) {
             StartAllTimers()
             compassPaused := false
             DebugLog("罗盘功能：已恢复所有宏")
@@ -299,7 +299,7 @@ CompassClick() {
     } finally {
         ; 确保清理compassPaused状态
         ; 如果宏仍在运行且处于罗盘暂停状态，则恢复
-        if (isRunning && compassPaused) {
+        if (isRunning && !isPaused && compassPaused) {
             StartAllTimers()
             compassPaused := false
             DebugLog("罗盘功能：finally块恢复宏运行")

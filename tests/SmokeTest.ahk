@@ -89,6 +89,24 @@ try {
 } catch as err {
     Append "保存设置异常: " err.Message " @" err.File ":" err.Line
 }
+try {
+    ; 热键防抖：首次生效 / 连发或间隔内忽略 / 超过间隔再次生效 / 不同键互不影响
+    ; 用虚构键名，GetKeyState 读不到按下 → 下一轮检查即解锁，只剩"最小间隔"这一层
+    got := ""
+    got .= HotkeyDebounceAccept("SmokeKeyA", 200)
+    got .= HotkeyDebounceAccept("SmokeKeyA", 200)
+    Sleep 80
+    got .= HotkeyDebounceAccept("SmokeKeyA", 200)
+    Sleep 200
+    got .= HotkeyDebounceAccept("SmokeKeyA", 200)
+    got .= HotkeyDebounceAccept("SmokeKeyB", 200)
+    if (got = "10011")
+        Append "热键防抖正常"
+    else
+        Append "热键防抖失败: " got
+} catch as err {
+    Append "热键防抖异常: " err.Message " @" err.File ":" err.Line
+}
 
 SetTimer(Quit, -1500)
 Quit(*) {
