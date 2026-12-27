@@ -54,7 +54,7 @@ Grab `D4keyHelp.exe` from [Releases](https://github.com/duzefu/D4keyHelp/release
 
 ## UI Overview
 
-Switch between four profiles at the top. **Skills** and **Health globe** are on the left, with **Actions** and **Tools** on the right. Check an action to enable it. The bottom bar shows the macro status, toggle key, and save and start controls. On smaller displays, use the scrollbars to reach the remaining controls.
+Switch between four profiles at the top. **Skills** and **Auto potion** are on the left, with **Actions** and **Tools** on the right. Check an action to enable it. The bottom bar shows the macro status, toggle key, and save and start controls. On smaller displays, use the scrollbars to reach the remaining controls.
 
 Use the top-right buttons to switch themes or change the language (Chinese by default, or English). Both actions reload the script, so stop the macro first.
 
@@ -86,14 +86,13 @@ In Diablo IV, open **Options → Controls → Key Bindings** and uncheck **Combi
 - Select a mouse button or type a single key name such as `F` or `XButton1`. This key takes precedence over **Pause on click**. Repeating LMB clicks at the cursor and may move your character or click menus. For interaction alone, bind a dedicated interact key in both the game and the helper.
 - Each profile stores both bindings. Turning Split LMB off restores the previous LMB skill key. Turning it back on restores your split settings.
 
-### 2. Actions, Health globe, and Tools
+### 2. Actions, Auto potion, and Tools
 
 | Feature | Default key | Default interval | Description |
 | -------- | --- | -------- | ----------------------- |
 | Hold Shift | —   | —        | Every macro key press is sent with Shift (attack in place) |
 | Dodge | Space | 1000 ms  | Automatic dodge |
-| Potion | Q   | 15000 ms | Drinks automatically; tick **HP check** to drink based on the health globe instead (see below) |
-| HP check | —   | —        | Detects the health globe and estimates your HP, drinking only below the **HP threshold** |
+| Auto potion | Q | 15000 ms | Check **Enable** in the lower left and select **Timed** or **Based on HP** |
 | Skip if shielded | —   | —        | A shield covering the globe hides your real HP: checked = skip (default), unchecked = drink anyway |
 | Force move | ``` | 50 ms    | Automatic force move |
 | Auto mouse move | —   | 1000 ms  | Six-point screen movement pattern, for AFK compass farming |
@@ -144,9 +143,14 @@ When ticked, auto transmute handles rare items first: it adds an affix to the ra
 
 Watches the skill icon to see whether the buff is still up, and only re-casts once it has dropped. **Only verified at 2K resolution** so far, and it requires the in-game UI to have the action bar centered at the bottom. Other resolutions should work in theory but are untested — verify for yourself.
 
-### Conditional potion (HP check)
+### Auto potion
 
-Enable **Potion** under **Actions** to drink at a fixed interval. Then enable **HP check** under **Health globe** in the lower left to make drinking depend on the globe reading.
+Check **Enable** in the lower-left **Auto potion** panel, then set the key, mode, and interval. Disabling the feature preserves the profile settings. **Test globe** works even when auto potion is off. Click it and switch back to the game within three seconds. The test itself never presses the potion key.
+
+- **Timed** (default) presses the key at the chosen interval. The HP threshold and shield option are disabled.
+- **Based on HP** checks the globe at the chosen interval. Selecting this mode manually changes intervals above 5000 ms to 1500 ms. Re-enabling the feature or loading a profile keeps the saved interval.
+
+In **Based on HP** mode, the helper estimates HP in three steps.
 
 1. It locates the orb center and the liquid level on its own, with no manual point picking
 2. The liquid level is converted into an HP percentage, matching how the globe reads in-game

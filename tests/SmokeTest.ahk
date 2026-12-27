@@ -126,12 +126,74 @@ try {
 } catch as err {
     Append "检测血球按钮回调异常: " err.Message " @" err.File ":" err.Line
 }
+TestPotionControls() {
+    global healthLastState, healthLastPct
+    potion := utilityControls.potion, health := utilityControls.healthCheck
+    file := A_ScriptDir "\potion-" A_TickCount ".ini"
+    oldState := healthLastState, oldPct := healthLastPct
+    SaveUtilitySettings(file, "Original_")
+    try {
+        ; 旧版可独立保存两个开关，包括勾选检测但关闭喝药的组合。
+        Loop 4 {
+            prefix := "Preset" A_Index "_", section := prefix "Utility"
+            enabled := Mod(A_Index, 2), byHp := A_Index > 2
+            IniWrite(enabled, file, section, "PotionEnable")
+            IniWrite(byHp, file, section, "HealthCheckEnable")
+            IniWrite(12000 + A_Index, file, section, "PotionInterval")
+            IniWrite(40 + A_Index, file, section, "HealthThreshold")
+            IniWrite(0, file, section, "HealthShieldSafe")
+            LoadUtilitySettings(file, prefix)
+            if (potion.mode.Value != (byHp ? POTION_BY_HP : POTION_TIMED) || healthCheckEnabled != byHp)
+                throw Error("旧预设策略未恢复 " prefix)
+            for ctrl in [potion.key, potion.mode, potion.interval, potion.spinner]
+                if (ctrl.Enabled != enabled)
+                    throw Error("喝药控件状态错误 " prefix ctrl.Type)
+            for ctrl in [health.threshold, health.spinner, health.shieldSafe]
+                if (ctrl.Enabled != (enabled && byHp))
+                    throw Error("血量控件状态错误 " prefix ctrl.Type)
+            if !health.testButton.ctrl.Enabled
+                throw Error("检测血球按钮不应置灰")
+            SaveUtilitySettings(file, "Copy_")
+            for field in ["PotionEnable", "HealthCheckEnable", "PotionInterval", "HealthThreshold", "HealthShieldSafe"]
+                if (IniRead(file, "Copy_Utility", field) != IniRead(file, section, field))
+                    throw Error("喝药预设回写错误 " field)
+        }
+        LoadUtilitySettings(file, "Preset3_")
+        potion.enable.Value := 1
+        UpdatePotionControls()
+        if (!health.threshold.Enabled || potion.interval.Value != 12003 || health.threshold.Value != 43)
+            throw Error("重新启用时配置丢失")
+        potion.mode.Choose(POTION_TIMED)
+        OnPotionModeChanged()
+        if (healthCheckEnabled || health.threshold.Enabled || potion.interval.Value != 12003)
+            throw Error("定时喝药未正确禁用阈值")
+        potion.mode.Choose(POTION_BY_HP)
+        OnPotionModeChanged()
+        if (!healthCheckEnabled || potion.interval.Value != 1500 || !health.shieldSafe.Enabled)
+            throw Error("按血量喝药未调整过长间隔")
+        healthLastState := "ok", healthLastPct := 43
+        UpdateHealthStatusText(true)
+        if (healthStatusText.Text != L("health.ui.safe", 43, 43))
+            throw Error("血量等于阈值时不应喝药")
+        healthLastPct := 42.98
+        UpdateHealthStatusText(true)
+        if (healthStatusText.Text != L("health.ui.low", "42.9", 43))
+            throw Error("低血量提示错误")
+        potion.enable.Value := 0
+        UpdatePotionControls()
+        if (healthStatusText.Text != L("health.ui.reading", "42.9"))
+            throw Error("未启用喝药时只能显示血量读数")
+    } finally {
+        healthLastState := oldState, healthLastPct := oldPct
+        LoadUtilitySettings(file, "Original_")
+        FileDelete(file)
+    }
+}
 try {
-    OnHealthCheckToggled({Value: 1}, 0)
-    OnHealthCheckToggled({Value: 0}, 0)
-    Append "血量检测开关回调正常"
+    TestPotionControls()
+    Append "自动喝药策略、控件状态、读数和旧预设兼容正常"
 } catch as err {
-    Append "血量检测开关回调异常: " err.Message " @" err.File ":" err.Line
+    Append "自动喝药检查失败: " err.Message " @" err.File ":" err.Line
 }
 try {
     ; 左右键技能行的按键框：下拉项 / 键盘键 / 鼠标侧键 / 无效输入
@@ -212,7 +274,7 @@ CheckLabelFits(ctrl, text) {
 CheckSplitLayout() {
     ; 检查整行边界，避免随机框掉进动作栏或交互行压到血量区。
     utilityControls.dodge.enable.GetPos(&actionX)
-    utilityControls.healthCheck.enable.GetPos(, &healthY)
+    utilityControls.potion.enable.GetPos(, &healthY)
     previousBottom := 0
     for row in [skillControls[1], skillControls[2], skillControls[3], skillControls[4], mouseControls.left, mouseControls.right, splitControls] {
         row.key.GetPos(, &y, , &h)
@@ -252,6 +314,8 @@ CheckSplitLayout() {
         }
     }
     for lang in ["zh", "en"] {
+        for name in ["potion.timed", "potion.byHp"]
+            CheckLabelFits(utilityControls.potion.mode, Lang_Get(name, lang))
         for name in ["split.manual", "split.pause", "split.repeat"]
             CheckLabelFits(splitControls.mode, Lang_Get(name, lang))
         for name in ["mouseKey.lbutton", "mouseKey.rbutton"]
@@ -349,6 +413,8 @@ TestSplitInteraction() {
         ToggleMacro()
         if (!isRunning || splitControls.key.Enabled || interactKey != "LButton")
             throw Error("启动时未锁定拆分绑定 " statusBar.Text)
+        if (utilityControls.potion.enable.Enabled || utilityControls.potion.key.Enabled)
+            throw Error("拆分运行中未锁定喝药绑定")
         ; 不启动战斗定时器，只模拟物理按下、松开和中断。
         isPaused := false
         BeginInteraction()
@@ -380,6 +446,8 @@ TestSplitInteraction() {
         ResumeAfterClickPause()
         if (isRunning || interactKey != "" || !splitControls.key.Enabled || temporaryPaused)
             throw Error("停止后交互状态未清空")
+        if (!utilityControls.potion.enable.Enabled || utilityControls.potion.key.Enabled != utilityControls.potion.enable.Value)
+            throw Error("停止后喝药按键启用状态错误")
     } finally {
         if isRunning
             ToggleMacro()

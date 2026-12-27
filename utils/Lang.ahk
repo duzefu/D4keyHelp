@@ -27,7 +27,7 @@ global LANG_TABLE := Map(
     "main.brand",                   {zh: "暗黑4助手", en: "D4 Key Helper"},
     "main.section.skills",          {zh: "技能设置", en: "Skills"},
     "main.section.extra",           {zh: "动作设置", en: "Actions"},
-    "main.section.health",          {zh: "血量检测", en: "Health globe"},
+    "main.section.health",          {zh: "自动喝药", en: "Auto potion"},
     "main.section.tools",           {zh: "实用工具", en: "Tools"},
     "main.col.skill",               {zh: "技能槽", en: "Slot"},
     "main.col.action",              {zh: "动作", en: "Action"},
@@ -95,7 +95,12 @@ global LANG_TABLE := Map(
     "extra.dodge",                  {zh: "翻滚", en: "Dodge"},
     "extra.key.space",              {zh: "空格", en: "Space"},
     "extra.potion",                 {zh: "喝药", en: "Potion"},
-    "extra.healthCheck",            {zh: "按血量喝药（需勾选「喝药」）", en: "HP check (requires Potion)"},
+    "potion.enable",                {zh: "启用", en: "Enable"},
+    "potion.enabled",               {zh: "已启用自动喝药 · {1}", en: "Auto potion enabled · {1}"},
+    "potion.disabled",              {zh: "自动喝药已关闭，设置已保留", en: "Auto potion off. Your settings are preserved."},
+    "potion.timed",                 {zh: "定时喝药", en: "Timed"},
+    "potion.byHp",                  {zh: "按血量喝药", en: "Based on HP"},
+    "potion.interval",              {zh: "间隔 (ms)", en: "Interval (ms)"},
     "extra.healthCheck.tip",        {zh: "按血球液面自动判断血量，低于阈值才喝药；建议把喝药间隔改成 1000~2000ms"
                                    , en: "Estimate HP from the health globe and drink only below the threshold; set the potion interval to 1000~2000 ms"},
     "extra.shieldSafe",             {zh: "护盾遮挡时不喝药", en: "Skip if shielded"},
@@ -193,23 +198,26 @@ global LANG_TABLE := Map(
     "status.logCleared",            {zh: "日志已清理，释放 {1} KB", en: "Logs cleared, {1} KB freed"},
 
     ; ---------- 血量检测 ----------
-    "health.off",                   {zh: "血量检测已关闭（回到按间隔定时喝药）", en: "HP check off - back to a fixed potion interval"},
-    "health.onAdjusted",            {zh: "血量检测已开启：喝药间隔已从 {1}ms 调整为 1500ms"
-                                   , en: "HP check on - potion interval changed from {1} ms to 1500 ms"},
-    "health.on",                    {zh: "血量检测已开启，点「检测血球」可确认识别结果"
-                                   , en: "HP check on - click `"Test globe`" to verify detection"},
+    "health.off",                   {zh: "已切换为定时喝药", en: "Switched to timed potions"},
+    "health.onAdjusted",            {zh: "已切换为按血量喝药，间隔从 {1} ms 调整为 1500 ms"
+                                   , en: "Based on HP · Interval adjusted from {1} ms to 1500 ms"},
+    "health.on",                    {zh: "已切换为按血量喝药，点「检测血球」可确认识别结果"
+                                   , en: "Based on HP · Click `"Test globe`" to verify detection"},
     "health.testing",               {zh: "3 秒后检测血球，请切回游戏并让血球露出来…"
                                    , en: "Testing the globe in 3 seconds - switch back to the game and keep the globe visible…"},
     "health.testAborted",           {zh: "检测中断，请切回暗黑4并确保血球未被遮挡。"
                                    , en: "Test stopped. Switch to Diablo IV and make sure the globe is visible."},
-    "health.result.drink",          {zh: "会喝药", en: "drinks"},
+    "health.result.reading",        {zh: "血球已识别：球心({1},{2}) 半径{3} · 当前血量≈{4}%", en: "Globe detected: center ({1},{2}) radius {3} · HP ≈ {4}%"},
+    "health.result.drink",          {zh: "满足喝药条件", en: "below threshold"},
     "health.result.noDrink",        {zh: "不喝药", en: "no potion"},
     "health.result.ok",             {zh: "血球已识别：球心({1},{2}) 半径{3} · 当前血量≈{4}%（阈值 {5}% → {6}）"
                                    , en: "Globe detected: center ({1},{2}) radius {3} · HP ≈ {4}% (threshold {5}% → {6})"},
     "health.result.shield",         {zh: "血球被护盾遮挡（护盾占比 {1}%），读不到血量"
                                    , en: "Globe covered by a shield ({1}%), HP cannot be read"},
     "health.result.fail",           {zh: "未识别到血球：{1}", en: "Globe not detected: {1}"},
-    "health.ui.ok",                 {zh: "血量 {1}%（阈值 {2}%）", en: "HP {1}% (threshold {2}%)"},
+    "health.ui.reading",            {zh: "最近血量 {1}%", en: "Last reading: {1}% HP"},
+    "health.ui.low",                {zh: "最近血量 {1}% · 低于 {2}% 阈值，满足喝药条件", en: "Last reading: {1}% HP · Below the {2}% threshold"},
+    "health.ui.safe",               {zh: "最近血量 {1}% · 未低于 {2}% 阈值，无需喝药", en: "Last reading: {1}% HP · At or above {2}%, no potion needed"},
     "health.ui.shield",             {zh: "护盾遮挡血球，读不到血量", en: "Shield covers the globe, HP unreadable"},
     "health.ui.fail",               {zh: "未识别到血球", en: "Globe not detected"},
 

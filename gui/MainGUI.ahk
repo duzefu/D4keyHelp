@@ -42,15 +42,15 @@ CreateMainGUI() {
     langButton.OnEvent("Click", ToggleLanguage)
     langButton.ctrl.ToolTip := L("main.lang.tip")
 
-    ; 两列共用表头和行距，上下边缘与底部操作栏对齐。
-    MUI_AddCard(myGui, 16, 66, 596, 352)
-    MUI_AddCard(myGui, 624, 66, 328, 352)
-    MUI_AddCard(myGui, 16, 430, 596, 122)
-    MUI_AddCard(myGui, 624, 430, 328, 122)
+    ; 上方两栏共用表头，下方为自动喝药和工具留出独立操作区。
+    MUI_AddCard(myGui, 16, 66, 596, 328)
+    MUI_AddCard(myGui, 624, 66, 328, 328)
+    MUI_AddCard(myGui, 16, 406, 596, 146)
+    MUI_AddCard(myGui, 624, 406, 328, 146)
     MUI_Heading(myGui, 34, 80, "skills")
     MUI_Heading(myGui, 642, 80, "extra")
-    MUI_Heading(myGui, 34, 443, "health")
-    MUI_Heading(myGui, 642, 443, "tools")
+    MUI_Heading(myGui, 34, 416, "health")
+    MUI_Heading(myGui, 642, 416, "tools")
     MUI_HeaderStrip(myGui, 28, 572)
     MUI_HeaderStrip(myGui, 636, 304)
     myGui.AddText("x36 y115 w80 h26 +0x200" MUI_HeaderBg, L("main.col.skill"))

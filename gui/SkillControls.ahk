@@ -3,7 +3,7 @@
 global skillColumns := {hotkey: "x122 w92", strategy: "x224 w120", interval: "x354 w96"
     , delay: "x460 w76", random: "x544 w56"}
 
-SkillRowY(index, split) => 152 + (index - 1) * (split ? 37 : 44)
+SkillRowY(index, split) => 150 + (index - 1) * (split ? 34 : 41)
 
 /**
  * 创建技能行（4个技能 + 左键技能 + 右键技能）
@@ -177,9 +177,10 @@ LockSplitBindings(locked) {
     for ctrl in [splitControls.key, splitControls.mode, splitControls.delay, splitControls.spinner
         , splitControls.interval, splitControls.intervalSpinner
         , mouseControls.left.key, mouseControls.right.key, startStopHotkeyCtrl, startStopMouseCtrl
-        , utilityControls.potion.key, utilityControls.forceMove.key, utilityControls.potion.enable
+        , utilityControls.forceMove.key, utilityControls.potion.enable
         , utilityControls.forceMove.enable, utilityControls.dodge.enable]
         ctrl.Enabled := !locked
+    UpdatePotionControls()
     for i, row in skillControls
         row.key.Enabled := !locked
 }

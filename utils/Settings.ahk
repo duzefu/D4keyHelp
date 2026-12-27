@@ -410,7 +410,7 @@ SaveUtilitySettings(file, prefix := "") {
     IniWrite(utilityControls.upgradeYellow.enable.Value, file, section, "UpgradeYellowEnable")
 
     ; 血量检测（条件喝药）
-    IniWrite(utilityControls.healthCheck.enable.Value, file, section, "HealthCheckEnable")
+    IniWrite(utilityControls.potion.mode.Value = POTION_BY_HP, file, section, "HealthCheckEnable")
     IniWrite(utilityControls.healthCheck.threshold.Value, file, section, "HealthThreshold")
     IniWrite(utilityControls.healthCheck.shieldSafe.Value, file, section, "HealthShieldSafe")
 }
@@ -653,12 +653,12 @@ LoadUtilitySettings(file, prefix := "") {
 
         utilityControls.upgradeYellow.enable.Value := IniRead(file, section, "UpgradeYellowEnable", 0)
 
-        ; 血量检测（条件喝药）
-        utilityControls.healthCheck.enable.Value := IniReadInt(file, section, "HealthCheckEnable", 0)
+        ; 沿用旧版布尔字段。载入预设时保留已保存的间隔，不触发手动切换策略的调整。
+        byHp := IniReadInt(file, section, "HealthCheckEnable", 0) = 1
+        utilityControls.potion.mode.Choose(byHp ? POTION_BY_HP : POTION_TIMED)
         utilityControls.healthCheck.threshold.Value := IniReadInt(file, section, "HealthThreshold", 50)
         utilityControls.healthCheck.shieldSafe.Value := IniReadInt(file, section, "HealthShieldSafe", 1)
-        healthCheckEnabled := (utilityControls.healthCheck.enable.Value = 1)
-        UpdateHealthStatusText()
+        UpdatePotionControls()
 
         DebugLog("加载功能键设置完成 - 血量检测: " (healthCheckEnabled ? "启用" : "禁用")
             . "，阈值: " utilityControls.healthCheck.threshold.Value "%"

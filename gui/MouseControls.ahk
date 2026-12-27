@@ -1,4 +1,6 @@
-; ========== 动作、血量检测和实用工具 ==========
+; ========== 动作、自动喝药和实用工具 ==========
+global POTION_TIMED := 1, POTION_BY_HP := 2
+
 /**
  * 创建额外设置区域
  * 包含：Shift开关、调试日志、翻滚、喝药（含血量检测）、强移、鼠标自动移动、
@@ -11,54 +13,58 @@ CreateExtraSettings() {
     ; 动作列直接用动作名作开关，按键和间隔各自对齐。
     shiftCheck := myGui.AddCheckbox("x818 y79 w120 h26" MUI_CardBg, L("extra.shift"))
     shiftCheck.OnEvent("Click", ToggleShift)
-    dodgeEnable := myGui.AddCheckbox("x644 y152 w128 h26" MUI_CardBg, L("extra.dodge"))
-    dodgeKeyLabel := myGui.AddText("x774 y152 w66 h26 Center +0x200" MUI_CardBg, L("extra.key.space"))
-    dodgeIntervalEdit := myGui.AddEdit("x850 y152 w84 Number", "1000")
+    dodgeEnable := myGui.AddCheckbox("x644 y150 w128 h26" MUI_CardBg, L("extra.dodge"))
+    dodgeKeyLabel := myGui.AddText("x774 y150 w66 h26 Center +0x200" MUI_CardBg, L("extra.key.space"))
+    dodgeIntervalEdit := myGui.AddEdit("x850 y150 w84 Number", "1000")
     myGui.AddUpDown("0x80 Range100-60000", 1000)
-    potionEnable := myGui.AddCheckbox("x644 y196 w128 h26" MUI_CardBg, L("extra.potion"))
-    potionKey := myGui.AddHotkey("x774 y196 w66", "q")
-    potionIntervalEdit := myGui.AddEdit("x850 y196 w84 Number", "15000")
-    myGui.AddUpDown("0x80 Range100-60000", 15000)
-    forceMoveEnable := myGui.AddCheckbox("x644 y240 w128 h26" MUI_CardBg, L("extra.forceMove"))
-    forceMoveKey := myGui.AddHotkey("x774 y240 w66", "``")
-    forceMoveIntervalEdit := myGui.AddEdit("x850 y240 w84 Number", "50")
+    forceMoveEnable := myGui.AddCheckbox("x644 y201 w128 h26" MUI_CardBg, L("extra.forceMove"))
+    forceMoveKey := myGui.AddHotkey("x774 y201 w66", "``")
+    forceMoveIntervalEdit := myGui.AddEdit("x850 y201 w84 Number", "50")
     myGui.AddUpDown("0x80 Range20-60000", 50)
 
-    MUI_Divider(myGui, 644, 275, 290)
-    mouseAutoMoveEnable := myGui.AddCheckbox("x644 y284 w198 h26" MUI_CardBg, L("extra.mouseAutoMove"))
-    mouseAutoMoveIntervalEdit := myGui.AddEdit("x850 y284 w84 Number", "1000")
+    MUI_Divider(myGui, 644, 239, 290)
+    mouseAutoMoveEnable := myGui.AddCheckbox("x644 y252 w198 h26" MUI_CardBg, L("extra.mouseAutoMove"))
+    mouseAutoMoveIntervalEdit := myGui.AddEdit("x850 y252 w84 Number", "1000")
     myGui.AddUpDown("0x80 Range100-60000", 1000)
-    pauseOnClickEnable := myGui.AddCheckbox("x644 y328 w198 h26" MUI_CardBg, L("extra.pauseOnClick"))
-    pauseOnClickIntervalEdit := myGui.AddEdit("x850 y328 w84 Number", "3000")
+    pauseOnClickEnable := myGui.AddCheckbox("x644 y303 w198 h26" MUI_CardBg, L("extra.pauseOnClick"))
+    pauseOnClickIntervalEdit := myGui.AddEdit("x850 y303 w84 Number", "3000")
     myGui.AddUpDown("0x80 Range500-60000", 3000)
-    compassEnable := myGui.AddCheckbox("x644 y372 w198 h26" MUI_CardBg, L("extra.compass"))
-    compassIntervalEdit := myGui.AddEdit("x850 y372 w84 Number", "65000")
+    compassEnable := myGui.AddCheckbox("x644 y354 w198 h26" MUI_CardBg, L("extra.compass"))
+    compassIntervalEdit := myGui.AddEdit("x850 y354 w84 Number", "65000")
     myGui.AddUpDown("0x80 Range1000-600000", 65000)
 
-    ; 血量相关设置集中在检测结果旁边。
-    healthCheckEnable := myGui.AddCheckbox("x224 y442 w248 h26" MUI_CardBg, L("extra.healthCheck"))
-    healthCheckEnable.ToolTip := L("extra.healthCheck.tip")
-    healthTestButton := ModernButton(myGui, 480, 442, 114, 28, L("extra.testGlobe"), "secondary", {fontSize: 9})
-    healthTestButton.ctrl.ToolTip := L("extra.testGlobe.tip")
-    myGui.AddText("x36 y478 w100 h26 +0x200" MUI_CardBg, L("extra.threshold"))
-    healthThresholdEdit := myGui.AddEdit("x140 y478 w58 Number", "50")
+    ; 自动喝药：两种策略共用按键和间隔，血球测试始终可用。
+    potionEnable := myGui.AddCheckbox("x514 y416 w80 h26" MUI_CardBg, L("potion.enable"))
+    myGui.AddText("x36 y450 w100 h26 +0x200" MUI_CardBg, L("main.col.hotkey"))
+    potionKey := myGui.AddHotkey("x140 y450 w80", "q")
+    myGui.AddText("x232 y450 w46 h26 +0x200" MUI_CardBg, L("main.col.strategy"))
+    potionMode := myGui.AddDropDownList("x280 y450 w118 Choose1", [L("potion.timed"), L("potion.byHp")])
+    potionMode.ToolTip := L("extra.healthCheck.tip")
+    myGui.AddText("x410 y450 w92 h26 +0x200" MUI_CardBg, L("potion.interval"))
+    potionIntervalEdit := myGui.AddEdit("x504 y450 w90 Number", "15000")
+    potionSpinner := myGui.AddUpDown("0x80 Range100-60000", 15000)
+
+    myGui.AddText("x36 y485 w100 h26 +0x200" MUI_CardBg, L("extra.threshold"))
+    healthThresholdEdit := myGui.AddEdit("x140 y485 w58 Number", "50")
     healthThresholdEdit.ToolTip := L("extra.threshold.tip")
-    myGui.AddUpDown("0x80 Range5-95", 50)
-    myGui.AddText("x204 y478 w18 h26 +0x200" MUI_CardBg, "%")
-    healthShieldSafeCheck := myGui.AddCheckbox("x242 y478 w310 h26 Checked" MUI_CardBg, L("extra.shieldSafe"))
+    thresholdSpinner := myGui.AddUpDown("0x80 Range5-95", 50)
+    myGui.AddText("x204 y485 w18 h26 +0x200" MUI_CardBg, "%")
+    healthShieldSafeCheck := myGui.AddCheckbox("x280 y485 w194 h26 Checked" MUI_CardBg, L("extra.shieldSafe"))
     healthShieldSafeCheck.ToolTip := L("extra.shieldSafe.tip")
-    healthStatusText := myGui.AddText("x36 y512 w555 h26 +0x300 c" MUI_Hex(MUI_T.muted) MUI_CardBg, L("extra.healthUnknown"))
+    healthTestButton := ModernButton(myGui, 480, 484, 114, 28, L("extra.testGlobe"), "secondary", {fontSize: 9})
+    healthTestButton.ctrl.ToolTip := L("extra.testGlobe.tip")
+    healthStatusText := myGui.AddText("x36 y518 w555 h24 +0x300 c" MUI_Hex(MUI_T.muted) MUI_CardBg, L("extra.healthUnknown"))
     healthStatusText.ToolTip := L("extra.healthStatus.tip")
 
     ; 工具与日志
-    helpButton := ModernButton(myGui, 908, 442, 26, 26, "?", "secondary", {radius: 13, fontSize: 9})
+    helpButton := ModernButton(myGui, 908, 416, 26, 26, "?", "secondary", {radius: 13, fontSize: 9})
     helpButton.OnEvent("Click", OpenTransmuteHelp)
     helpButton.ctrl.ToolTip := L("extra.transmuteHelp.tip")
-    upgradeYellowEnable := myGui.AddCheckbox("x644 y475 w142 h28" MUI_CardBg, L("extra.upgradeYellow"))
-    ModernButton(myGui, 790, 475, 144, 28, L("extra.transmute"), "soft", {fontSize: 9}).OnEvent("Click", AutoTransmute)
-    debugLogCheck := myGui.AddCheckbox("x644 y511 w142 h28 Checked" MUI_CardBg, L("extra.debugLog"))
+    upgradeYellowEnable := myGui.AddCheckbox("x644 y453 w142 h32" MUI_CardBg, L("extra.upgradeYellow"))
+    ModernButton(myGui, 790, 453, 144, 32, L("extra.transmute"), "soft", {fontSize: 9}).OnEvent("Click", AutoTransmute)
+    debugLogCheck := myGui.AddCheckbox("x644 y502 w142 h32 Checked" MUI_CardBg, L("extra.debugLog"))
     debugLogCheck.ToolTip := L("extra.debugLog.tip")
-    clearLogButton := ModernButton(myGui, 790, 511, 144, 28, L("extra.clearLog"), "secondary", {fontSize: 9})
+    clearLogButton := ModernButton(myGui, 790, 502, 144, 32, L("extra.clearLog"), "secondary", {fontSize: 9})
 
     ; 存储控件引用
     utilityControls := {
@@ -70,7 +76,9 @@ CreateExtraSettings() {
         potion: {
             key: potionKey,
             enable: potionEnable,
-            interval: potionIntervalEdit
+            mode: potionMode,
+            interval: potionIntervalEdit,
+            spinner: potionSpinner
         },
         forceMove: {
             key: forceMoveKey,
@@ -99,9 +107,10 @@ CreateExtraSettings() {
 
     ; 新增控件挂在 utilityControls 上，供保存/加载使用
     utilityControls.healthCheck := {
-        enable: healthCheckEnable,
         threshold: healthThresholdEdit,
-        shieldSafe: healthShieldSafeCheck
+        spinner: thresholdSpinner,
+        shieldSafe: healthShieldSafeCheck,
+        testButton: healthTestButton
     }
     utilityControls.debugLog := debugLogCheck
 
@@ -123,7 +132,10 @@ CreateExtraSettings() {
     dodgeIntervalEdit.OnEvent("Change", ScheduleAutoSave)
     ; 喝药/强移按键框同样二次确认，避免误按改键
     GuardHotkeyCtrl(potionKey, L("extra.potion"))
+    potionEnable.OnEvent("Click", OnPotionEnableChanged)
     potionEnable.OnEvent("Click", ScheduleAutoSave)
+    potionMode.OnEvent("Change", OnPotionModeChanged)
+    potionMode.OnEvent("Change", ScheduleAutoSave)
     potionIntervalEdit.OnEvent("Change", ScheduleAutoSave)
     GuardHotkeyCtrl(forceMoveKey, L("extra.forceMove"))
     forceMoveEnable.OnEvent("Click", ScheduleAutoSave)
@@ -134,11 +146,11 @@ CreateExtraSettings() {
     ; 新增功能事件
     debugLogCheck.OnEvent("Click", OnDebugLogToggled)
     clearLogButton.OnEvent("Click", OnClearLogs)
-    healthCheckEnable.OnEvent("Click", OnHealthCheckToggled)
-    healthCheckEnable.OnEvent("Click", ScheduleAutoSave)
+    healthThresholdEdit.OnEvent("Change", (*) => UpdateHealthStatusText(true))
     healthThresholdEdit.OnEvent("Change", ScheduleAutoSave)
     healthShieldSafeCheck.OnEvent("Click", ScheduleAutoSave)
     healthTestButton.OnEvent("Click", TestHealthDetect)
+    UpdatePotionControls()
 }
 
 /**
@@ -163,14 +175,30 @@ OnClearLogs(*) {
         statusBar.Text := L("status.logCleared", Round(freed / 1024, 1))
 }
 
-/**
- * 切换血量检测开关
- */
-OnHealthCheckToggled(ctrl, *) {
-    global healthCheckEnabled, statusBar, utilityControls
+; 首次创建、切换预设、启停喝药和拆分键位锁定都走同一套控件状态。
+UpdatePotionControls(*) {
+    global healthCheckEnabled
+    potion := utilityControls.potion, health := utilityControls.healthCheck
+    enabled := potion.enable.Value = 1
+    healthCheckEnabled := potion.mode.Value = POTION_BY_HP
+    ; 拆分模式运行中会锁定总开关和按键，切换策略不能解锁已校验的键位。
+    potion.key.Enabled := enabled && potion.enable.Enabled
+    for ctrl in [potion.mode, potion.interval, potion.spinner]
+        ctrl.Enabled := enabled
+    for ctrl in [health.threshold, health.spinner, health.shieldSafe]
+        ctrl.Enabled := enabled && healthCheckEnabled
+    ; Windows 切换 Enabled 时会直接画系统复选框，刷新以恢复主题配色。
+    health.shieldSafe.Redraw()
+    UpdateHealthStatusText(true)
+}
 
-    healthCheckEnabled := (ctrl.Value = 1)
+OnPotionEnableChanged(ctrl, *) {
+    UpdatePotionControls()
+    statusBar.Text := ctrl.Value ? L("potion.enabled", utilityControls.potion.mode.Text) : L("potion.disabled")
+}
 
+OnPotionModeChanged(*) {
+    UpdatePotionControls()
     if (!healthCheckEnabled) {
         if (statusBar != "")
             statusBar.Text := L("health.off")

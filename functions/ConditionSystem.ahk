@@ -59,6 +59,11 @@ ShouldDrinkPotion() {
 
 ; ---------- 界面动作 ----------
 
+; 阈值是整数，读数向下保留一位小数，避免 49.8% 显示为「50% 低于 50%」。
+HealthDisplayPct(pct) => Format("{:g}", Floor(pct * 10) / 10)
+
+ShowPotionVerdict(threshold) => utilityControls.potion.enable.Value && healthCheckEnabled && IsNumber(threshold)
+
 /**
  * 检测血球（界面按钮）：3 秒后截图，给用户切回游戏的时间
  * 血球必须真的显示在屏幕上才能读数，所以不能在宏窗口挡着的时候检测
@@ -87,8 +92,12 @@ DetectHealthGlobeDelayed() {
 
     switch state.state {
         case "ok":
-            verdict := (state.pct < threshold) ? L("health.result.drink") : L("health.result.noDrink")
-            msg := L("health.result.ok", state.cx, state.cy, state.rad, Round(state.pct), threshold, verdict)
+            if ShowPotionVerdict(threshold) {
+                verdict := (state.pct < threshold) ? L("health.result.drink") : L("health.result.noDrink")
+                msg := L("health.result.ok", state.cx, state.cy, state.rad, HealthDisplayPct(state.pct), threshold, verdict)
+            } else {
+                msg := L("health.result.reading", state.cx, state.cy, state.rad, HealthDisplayPct(state.pct))
+            }
         case "shield":
             msg := L("health.result.shield", Round(state.shield * 100))
         default:
@@ -118,8 +127,13 @@ UpdateHealthStatusText(force := false) {
 
     switch healthLastState {
         case "ok":
-            healthStatusText.Text := L("health.ui.ok", Round(healthLastPct)
-                , utilityControls.healthCheck.threshold.Value)
+            threshold := utilityControls.healthCheck.threshold.Value
+            if ShowPotionVerdict(threshold) {
+                key := healthLastPct < threshold ? "health.ui.low" : "health.ui.safe"
+                healthStatusText.Text := L(key, HealthDisplayPct(healthLastPct), threshold)
+            } else {
+                healthStatusText.Text := L("health.ui.reading", HealthDisplayPct(healthLastPct))
+            }
         case "shield":
             healthStatusText.Text := L("health.ui.shield")
         case "fail":
