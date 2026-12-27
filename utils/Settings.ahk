@@ -334,7 +334,8 @@ SaveSkillSettings(file, prefix := "") {
     section := prefix . "Skills"
 
     for i in [1, 2, 3, 4] {
-        IniWrite(skillControls[i].key.Value, file, section, "Skill" i "Key")
+        ; 即使自动保存先于 Change 回调执行，也只写入已确认的按键。
+        IniWrite(skillControls[i].key.lastKey, file, section, "Skill" i "Key")
         IniWrite(skillControls[i].strategy.Value, file, section, "Skill" i "Strategy")
         IniWrite(skillControls[i].interval.Value, file, section, "Skill" i "Interval")
         IniWrite(skillControls[i].delay.Value, file, section, "Skill" i "Delay")
@@ -390,10 +391,10 @@ SaveUtilitySettings(file, prefix := "") {
 
     IniWrite(utilityControls.dodge.enable.Value, file, section, "DodgeEnable")
     IniWrite(utilityControls.dodge.interval.Value, file, section, "DodgeInterval")
-    IniWrite(utilityControls.potion.key.Value, file, section, "PotionKey")
+    IniWrite(utilityControls.potion.key.lastKey, file, section, "PotionKey")
     IniWrite(utilityControls.potion.enable.Value, file, section, "PotionEnable")
     IniWrite(utilityControls.potion.interval.Value, file, section, "PotionInterval")
-    IniWrite(utilityControls.forceMove.key.Value, file, section, "ForceMoveKey")
+    IniWrite(utilityControls.forceMove.key.lastKey, file, section, "ForceMoveKey")
     IniWrite(utilityControls.forceMove.enable.Value, file, section, "ForceMoveEnable")
     IniWrite(utilityControls.forceMove.interval.Value, file, section, "ForceMoveInterval")
     IniWrite(utilityControls.upgradeYellow.enable.Value, file, section, "UpgradeYellowEnable")

@@ -40,6 +40,81 @@ try {
     Append "GUI 创建失败: " err.Message " @" err.File ":" err.Line
 }
 
+try {
+    if (myGui.FocusedCtrl != statusBar)
+        throw Error("启动焦点未落在只读状态栏")
+    strategy := skillControls[1].strategy.Value
+    ControlSend("{Down}{Right}", statusBar)
+    Sleep 50
+    if (skillControls[1].strategy.Value != strategy)
+        throw Error("方向键改变了技能一策略")
+    Append "启动焦点正常"
+} catch as err {
+    Append "启动焦点检查失败: " err.Message
+}
+
+; 让已排队的自动保存在确认框内执行，再检查取消和确认两条路径。
+TestHotkeySave(ctrl, section, name, accept) {
+    global autoSaveTimer
+    file := A_ScriptDir "\settings.ini"
+    section := GetPresetPrefix() section
+    original := ctrl.lastKey
+    candidate := original = "F8" ? "F9" : "F8"
+    keyDuringDialog := unset
+    started := A_TickCount
+    ReplyToDialog() {
+        if (A_TickCount - started > 5000) {
+            Append "改键自动保存失败: 等待确认框超时"
+            ExitApp(1)
+        }
+        if (autoSaveTimer != 0)
+            return
+        dialog := WinExist(L("confirm.title") " ahk_class #32770 ahk_pid " DllCall("GetCurrentProcessId"))
+        if dialog {
+            ; WM_COMMAND，IDYES / IDNO，只操作测试进程自己的确认框
+            keyDuringDialog := ctrl.Value
+            PostMessage(0x111, accept ? 6 : 7, 0, , dialog)
+        }
+    }
+    try {
+        ; 模拟按键框已更新、Change 回调尚未执行时的保存。
+        ctrl.Value := candidate
+        SaveSettings()
+        if (IniRead(file, section, name) != original)
+            throw Error(name " 回调前误存了临时按键")
+
+        IniWrite("pending", file, section, name)
+        ScheduleAutoSave()
+        SetTimer(ReplyToDialog, 50)
+        OnGuardedHotkeyChange(ctrl)
+        SetTimer(ReplyToDialog, 0)
+        if (!IsSet(keyDuringDialog) || keyDuringDialog != original || IniRead(file, section, name) != original)
+            throw Error(name " 确认期间控件或配置的按键不正确")
+        expected := accept ? candidate : original
+        if (ctrl.Value != expected || ctrl.lastKey != expected)
+            throw Error(name " 确认后按键不正确")
+        if accept {
+            while (autoSaveTimer != 0 && A_TickCount - started < 5000)
+                Sleep 25
+            if (IniRead(file, section, name) != expected)
+                throw Error(name " 确认后未保存新按键")
+        }
+    } finally {
+        SetTimer(ReplyToDialog, 0)
+        ctrl.lastKey := original
+        ctrl.Value := original
+        SaveSettings()
+    }
+}
+try {
+    TestHotkeySave(skillControls[1].key, "Skills", "Skill1Key", false)
+    TestHotkeySave(utilityControls.potion.key, "Utility", "PotionKey", false)
+    TestHotkeySave(utilityControls.forceMove.key, "Utility", "ForceMoveKey", true)
+    Append "改键确认期间自动保存正常"
+} catch as err {
+    Append "改键自动保存失败: " err.Message " @" err.Line
+}
+
 ; 两个按钮的回调直接调用一遍（不依赖点击）
 try {
     TestHealthDetect()

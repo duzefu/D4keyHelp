@@ -122,9 +122,8 @@ InitializeGUI() {
     ; 显示GUI（此时下拉框值已正确设置，首次渲染即为正确状态）
     myGui.Show("w720 h794")
 
-    ; 默认焦点会落在第一个技能按键框上，那时随便按 F1/数字就会改键；
-    ; 把焦点放到策略下拉框（吃字符但不改任何设置）再开始操作
-    try skillControls[1].strategy.Focus()
+    ; 初始焦点放在只读状态栏，避免按键或方向键误改技能配置
+    statusBar.Focus()
 
     ; 强制重绘窗口，确保所有控件（尤其是Tab2内的DropDownList）正确显示
     WinRedraw(myGui.Hwnd)

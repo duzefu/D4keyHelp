@@ -267,15 +267,16 @@ OnGuardedHotkeyChange(ctrl, *) {
     if (newKey = oldKey)
         return
 
+    ; 确认框打开时定时器仍会读取控件，先恢复原键，确认后才应用新键。
+    ctrl.Value := oldKey
     if (!ConfirmHotkeyChange(ctrl.guardLabel, oldKey, newKey)) {
-        ; 程序化赋值不会再触发 Change；即使触发，此时新旧值已相同，会直接返回
-        ctrl.Value := oldKey
         if (statusBar != "")
             statusBar.Text := L("confirm.kept", ctrl.guardLabel)
         return
     }
 
     ctrl.lastKey := newKey
+    ctrl.Value := newKey
     ScheduleAutoSave()
     if (statusBar != "")
         statusBar.Text := L("status.hotkeyChanged", ctrl.guardLabel
