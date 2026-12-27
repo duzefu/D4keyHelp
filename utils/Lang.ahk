@@ -14,8 +14,6 @@ global appLang := "zh"
 global LANG_TABLE := Map(
     ; ---------- 通用 ----------
     "common.none",                  {zh: "无", en: "None"},
-    "common.enable",                {zh: "启用", en: "Enable"},
-    "common.intervalMs",            {zh: "间隔 (ms)：", en: "Interval (ms):"},
 
     ; ---------- 主窗口 ----------
     "app.title",                    {zh: "暗黑4助手 v2.6", en: "D4 Key Helper v2.6"},
@@ -26,15 +24,21 @@ global LANG_TABLE := Map(
     ; 按钮上显示的是"点击后切到"的语言，和主题按钮显示目标主题保持一致
     "main.lang.button",             {zh: "English", en: "中文"},
     "main.lang.tip",                {zh: "界面语言：点击切换到 English", en: "UI language: click to switch to 中文"},
-    "main.section.skills",          {zh: "按键宏设置", en: "Skill Macro"},
-    "main.section.extra",           {zh: "额外设置", en: "Extra Settings"},
+    "main.brand",                   {zh: "暗黑4助手", en: "D4 Key Helper"},
+    "main.section.skills",          {zh: "技能设置", en: "Skills"},
+    "main.section.extra",           {zh: "动作设置", en: "Actions"},
+    "main.section.health",          {zh: "血量检测", en: "Health globe"},
+    "main.section.tools",           {zh: "实用工具", en: "Tools"},
+    "main.col.skill",               {zh: "技能槽", en: "Slot"},
+    "main.col.action",              {zh: "动作", en: "Action"},
+    "main.shortcuts",               {zh: "Tab　地图暂停　　·　　F3　自动嬗变　　·　　仅游戏窗口生效", en: "Tab  Map pause    ·    F3  Transmute    ·    Game window only"},
     "main.col.hotkey",              {zh: "快捷键", en: "Key"},
     "main.col.strategy",            {zh: "策略", en: "Mode"},
     "main.col.interval",            {zh: "执行间隔 (ms)", en: "Interval (ms)"},
     "main.col.delay",               {zh: "延迟 (ms)", en: "Delay (ms)"},
     "main.col.random",              {zh: "延迟随机", en: "Random"},
-    "main.status.prefix",           {zh: "● 状态: ", en: "● "},
-    "main.toggle.label",            {zh: "启停：", en: "Toggle:"},
+    "main.status.prefix",           {zh: "●  ", en: "●  "},
+    "main.toggle.label",            {zh: "启停键", en: "Toggle key"},
     "main.toggle.keyboard",         {zh: "键盘", en: "Keyboard"},
     "main.toggle.middle",           {zh: "中键", en: "Middle"},
     "main.toggle.side1",            {zh: "侧键1", en: "Side 1"},
@@ -42,17 +46,15 @@ global LANG_TABLE := Map(
     "main.start",                   {zh: "开始", en: "Start"},
     "main.stop",                    {zh: "停止", en: "Stop"},
     "main.save",                    {zh: "保存设置", en: "Save settings"},
-    "main.hint",                    {zh: "提示：启停键可配置 | F3 自动嬗变/取消（魔盒界面）| Tab 查看地图暂停 | 仅暗黑4窗口生效"
-                                   , en: "Tips: toggle key configurable | F3 auto transmute/cancel (cube UI) | Tab map pauses | D4 window only"},
     "main.ready",                   {zh: "就绪", en: "Ready"},
 
     ; ---------- 技能行 ----------
-    "skill.1",                      {zh: "技能一：", en: "Skill 1:"},
-    "skill.2",                      {zh: "技能二：", en: "Skill 2:"},
-    "skill.3",                      {zh: "技能三：", en: "Skill 3:"},
-    "skill.4",                      {zh: "技能四：", en: "Skill 4:"},
-    "skill.left",                   {zh: "左键技能：", en: "LMB skill:"},
-    "skill.right",                  {zh: "右键技能：", en: "RMB skill:"},
+    "skill.1",                      {zh: "技能一", en: "Skill 1"},
+    "skill.2",                      {zh: "技能二", en: "Skill 2"},
+    "skill.3",                      {zh: "技能三", en: "Skill 3"},
+    "skill.4",                      {zh: "技能四", en: "Skill 4"},
+    "skill.left",                   {zh: "左键技能", en: "LMB skill"},
+    "skill.right",                  {zh: "右键技能", en: "RMB skill"},
     "mouseKey.lbutton",             {zh: "鼠标左键", en: "LMB"},
     "mouseKey.rbutton",             {zh: "鼠标右键", en: "RMB"},
     "mouseKey.tip",                 {zh: "下拉选择鼠标左键/右键，或直接输入键名（如 5、F、XButton1）"
@@ -62,13 +64,13 @@ global LANG_TABLE := Map(
 
     ; ---------- 左键拆分 ----------
     "split.enable",                 {zh: "拆分左键", en: "Split LMB"},
-    "split.basic",                  {zh: "基础技能：", en: "Basic skill:"},
-    "split.interact",               {zh: "交互按键：", en: "Interact:"},
+    "split.basic",                  {zh: "基础技能", en: "Basic skill"},
+    "split.interact",               {zh: "交互按键", en: "Interact"},
     "split.manual",                 {zh: "手动交互", en: "Keep casting"},
     "split.pause",                  {zh: "交互时暂停", en: "Pause macro"},
     "split.repeat",                 {zh: "自动连点", en: "Auto repeat"},
     "split.repeatDisabled",         {zh: "交互键无效，已恢复原键并切回手动交互。", en: "Invalid interact key. Restored the previous key and turned off auto repeat."},
-    "split.delay",                  {zh: "松开后恢复 (ms)", en: "Resume (ms)"},
+    "split.delay",                  {zh: "恢复延迟 (ms)", en: "Resume (ms)"},
     "split.paused",                 {zh: "交互中，松开后延迟恢复", en: "Interacting. The macro will resume after release."},
     "split.conflict",               {zh: "无法启动，{1} 与其他绑定冲突，请更换基础技能键或交互键。"
                                    , en: "Cannot start. {1} is already bound. Change the basic skill or interact key."},
@@ -90,16 +92,16 @@ global LANG_TABLE := Map(
     "extra.debugLog.tip",           {zh: "关闭后不再写日志文件；开启后可在 settings.ini 里把 DebugLogVerbose 设为 1 记录每次按键明细"
                                    , en: "When off, nothing is written to the log file; when on, set DebugLogVerbose=1 in settings.ini to log every key press"},
     "extra.clearLog",               {zh: "清理日志", en: "Clear log"},
-    "extra.dodge",                  {zh: "翻滚：", en: "Dodge:"},
+    "extra.dodge",                  {zh: "翻滚", en: "Dodge"},
     "extra.key.space",              {zh: "空格", en: "Space"},
-    "extra.potion",                 {zh: "喝药：", en: "Potion:"},
-    "extra.healthCheck",            {zh: "血量检测", en: "HP check"},
+    "extra.potion",                 {zh: "喝药", en: "Potion"},
+    "extra.healthCheck",            {zh: "按血量喝药（需勾选「喝药」）", en: "HP check (requires Potion)"},
     "extra.healthCheck.tip",        {zh: "按血球液面自动判断血量，低于阈值才喝药；建议把喝药间隔改成 1000~2000ms"
                                    , en: "Estimate HP from the health globe and drink only below the threshold; set the potion interval to 1000~2000 ms"},
     "extra.shieldSafe",             {zh: "护盾遮挡时不喝药", en: "Skip if shielded"},
     "extra.shieldSafe.tip",         {zh: "护盾盖住血球时读不出血量：勾选=视为安全跳过；取消=照常喝药（适合常驻护盾的构筑）"
                                    , en: "A shield covering the globe hides the HP: checked = treat as safe and skip; unchecked = drink anyway (builds with a permanent shield)"},
-    "extra.forceMove",              {zh: "强移：", en: "Force move:"},
+    "extra.forceMove",              {zh: "强移", en: "Force move"},
     "extra.mouseAutoMove",          {zh: "鼠标自动移动", en: "Auto mouse move"},
     "extra.pauseOnClick",           {zh: "鼠标点击时暂停宏", en: "Pause on click"},
     "extra.compass",                {zh: "罗盘专用", en: "Compass mode"},
@@ -109,7 +111,7 @@ global LANG_TABLE := Map(
     ; 说明文档链接跟着界面语言走：中文看 README.md，英文看 README_EN.md
     "extra.transmuteHelp.url",      {zh: "https://github.com/duzefu/D4keyHelp#readme"
                                    , en: "https://github.com/duzefu/D4keyHelp/blob/main/README_EN.md"},
-    "extra.threshold",              {zh: "血量阈值：", en: "HP threshold:"},
+    "extra.threshold",              {zh: "血量阈值", en: "HP threshold"},
     "extra.threshold.tip",          {zh: "血量低于该百分比才喝药（血球液面高度换算，50 即球心位置）"
                                    , en: "Drink only below this HP percentage (derived from the globe's liquid level; 50 is the orb center)"},
     "extra.testGlobe",              {zh: "检测血球", en: "Test globe"},
@@ -198,8 +200,8 @@ global LANG_TABLE := Map(
                                    , en: "HP check on - click `"Test globe`" to verify detection"},
     "health.testing",               {zh: "3 秒后检测血球，请切回游戏并让血球露出来…"
                                    , en: "Testing the globe in 3 seconds - switch back to the game and keep the globe visible…"},
-    "health.testAborted",           {zh: "检测中断：暗黑4 窗口不在前台，血球被别的窗口挡住时读不到"
-                                   , en: "Test aborted: the D4 window is not in the foreground, so the globe is covered and cannot be read"},
+    "health.testAborted",           {zh: "检测中断，请切回暗黑4并确保血球未被遮挡。"
+                                   , en: "Test stopped. Switch to Diablo IV and make sure the globe is visible."},
     "health.result.drink",          {zh: "会喝药", en: "drinks"},
     "health.result.noDrink",        {zh: "不喝药", en: "no potion"},
     "health.result.ok",             {zh: "血球已识别：球心({1},{2}) 半径{3} · 当前血量≈{4}%（阈值 {5}% → {6}）"

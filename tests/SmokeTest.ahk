@@ -42,6 +42,8 @@ try {
 }
 
 try {
+    if (GetStartStopHotkeyDisplay("^F10") != "Ctrl+F10" || GetStartStopHotkeyDisplay("^+F10") != "Ctrl+Shift+F10")
+        throw Error("启停组合键显示错误")
     if (myGui.FocusedCtrl != statusBar)
         throw Error("启动焦点未落在只读状态栏")
     strategy := skillControls[1].strategy.Value
@@ -194,9 +196,11 @@ CheckLabelFits(ctrl, text) {
         DllCall("DrawTextW", "Ptr", dc, "Str", text, "Int", -1, "Ptr", rect, "UInt", 0xC20)
         MUI_GetClientSize(ctrl.Hwnd, &width, &height)
         if (ctrl.Type = "CheckBox")
-            width -= Round(17 * A_ScreenDPI / 96)  ; 勾选框及文字间距
-        else if (ctrl.Type = "DropDownList" || ctrl.Type = "ComboBox")
-            width -= Round(22 * A_ScreenDPI / 96)  ; 下拉箭头及内边距
+            width -= Round(13 * A_ScreenDPI / 96) + Round(6 * A_ScreenDPI / 96)  ; 勾选框及文字间距
+        else if (ctrl.Type = "DropDownList" || ctrl.Type = "DDL")
+            width -= 4 * Round(6 * A_ScreenDPI / 96)  ; 与 MUI_PaintField 的左右留白一致
+        else if (ctrl.Type = "ComboBox")
+            width -= Round(22 * A_ScreenDPI / 96)  ; 原生下拉箭头及内边距
         if (NumGet(rect, 8, "Int") > width || NumGet(rect, 12, "Int") > height)
             throw Error("单行文字超出控件 " text " (" width "x" height ")")
     } finally {
@@ -206,6 +210,22 @@ CheckLabelFits(ctrl, text) {
 }
 
 CheckSplitLayout() {
+    ; 检查整行边界，避免随机框掉进动作栏或交互行压到血量区。
+    utilityControls.dodge.enable.GetPos(&actionX)
+    utilityControls.healthCheck.enable.GetPos(, &healthY)
+    previousBottom := 0
+    for row in [skillControls[1], skillControls[2], skillControls[3], skillControls[4], mouseControls.left, mouseControls.right, splitControls] {
+        row.key.GetPos(, &y, , &h)
+        row.label.GetPos(, &labelY)
+        if (y < previousBottom || y + h > healthY || Abs(labelY - y) > 1)
+            throw Error("技能或交互行垂直位置异常 " row.label.Text)
+        if row.HasProp("random") {
+            row.random.GetPos(&x, &checkY, &width)
+            if (x + width > actionX || Abs(checkY - y) > 1)
+                throw Error("随机框位置异常 " row.label.Text)
+        }
+        previousBottom := y + h
+    }
     for name in ["key", "mode", "delay"] {
         reference := name = "mode" ? "strategy" : name
         mouseControls.left.%reference%.GetPos(&left, , &width)

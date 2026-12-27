@@ -31,9 +31,10 @@ GetStartStopHotkeyDisplay(hotkey := "") {
         hotkey := startStopHotkey
 
     hotkey := NormalizeStartStopHotkey(hotkey)
-    display := StrReplace(hotkey, "^", "Ctrl+")
+    ; 先翻译原始的 +，避免把 Ctrl+ 或 Alt+ 的分隔符误当成 Shift。
+    display := StrReplace(hotkey, "+", "Shift+")
+    display := StrReplace(display, "^", "Ctrl+")
     display := StrReplace(display, "!", "Alt+")
-    display := StrReplace(display, "+", "Shift+")
     display := StrReplace(display, "#", "Win+")
     return display
 }

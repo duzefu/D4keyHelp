@@ -19,72 +19,67 @@ CreateMainGUI() {
     myGui := Gui("", L("app.title"))
     myGui.BackColor := MUI_Hex(MUI_T.window)
     myGui.SetFont("s10 " text, MUI_FontName)
-    myGui.MarginX := 12
+    myGui.MarginX := 16
     myGui.MarginY := 12
 
-    ; ========== 预设分段选择器 ==========
-    presetTab := ModernSegmented(myGui, 12, 12, 92, 40, presetNames)
+    ; 顶栏：应用标识、预设与外观
+    MUI_Icon(myGui, 16, 16, 34, "mark", MUI_T.window)
+    myGui.SetFont("s13 bold " title, MUI_FontName)
+    myGui.AddText("x60 y17 w150 h32 +0x200", L("main.brand"))
+    presetTab := ModernSegmented(myGui, 216, 13, 96, 40, presetNames)
     presetTab.OnEvent("Change", OnPresetTabChange)
     presetTab.OnEvent("ContextMenu", OnPresetTabRightClick)
 
-    myGui.SetFont("s9 " faint, MUI_FontName)
-    myGui.AddText("x407 y24 w133 h20 Right", L("main.renameHint"))
-
-    ; 主题切换（按钮上显示点击后会切到的主题）
-    themeButton := ModernButton(myGui, 548, 16, 86, 32
+    myGui.SetFont("s9 norm " faint, MUI_FontName)
+    myGui.AddText("x632 y21 w144 h24 +0x200", L("main.renameHint"))
+    themeButton := ModernButton(myGui, 782, 17, 92, 32
         , MUI_Theme = "dark" ? L("main.theme.toLight") : L("main.theme.toDark")
-        , "secondary", {bg: MUI_T.window, fontSize: 9, radius: 8})
+        , "secondary", {bg: MUI_T.window, fontSize: 9})
     themeButton.OnEvent("Click", ToggleTheme)
     themeButton.ctrl.ToolTip := L("main.theme.tip")
-
-    ; 界面语言切换（同样显示点击后会切到的语言：中文 ⇄ English）
-    langButton := ModernButton(myGui, 642, 16, 66, 32, Lang_SwitchButtonText()
-        , "secondary", {bg: MUI_T.window, fontSize: 9, radius: 8})
+    langButton := ModernButton(myGui, 882, 17, 70, 32, Lang_SwitchButtonText()
+        , "secondary", {bg: MUI_T.window, fontSize: 9})
     langButton.OnEvent("Click", ToggleLanguage)
     langButton.ctrl.ToolTip := L("main.lang.tip")
 
-    ; ========== 按键宏设置卡片 ==========
-    MUI_AddCard(myGui, 12, 64, 696, 300)
-    myGui.SetFont("s11 bold " title, MUI_FontName)
-    myGui.AddText("x32 y78 w200 h24 " MUI_CardBg, L("main.section.skills"))
-
-    ; 列标题
-    myGui.SetFont("s9 bold " muted, MUI_FontName)
+    ; 两列共用表头和行距，上下边缘与底部操作栏对齐。
+    MUI_AddCard(myGui, 16, 66, 596, 352)
+    MUI_AddCard(myGui, 624, 66, 328, 352)
+    MUI_AddCard(myGui, 16, 430, 596, 122)
+    MUI_AddCard(myGui, 624, 430, 328, 122)
+    MUI_Heading(myGui, 34, 80, "skills")
+    MUI_Heading(myGui, 642, 80, "extra")
+    MUI_Heading(myGui, 34, 443, "health")
+    MUI_Heading(myGui, 642, 443, "tools")
+    MUI_HeaderStrip(myGui, 28, 572)
+    MUI_HeaderStrip(myGui, 636, 304)
+    myGui.AddText("x36 y115 w80 h26 +0x200" MUI_HeaderBg, L("main.col.skill"))
     for name, pos in skillColumns.OwnProps()
-        myGui.AddText(pos " y108 Center" MUI_CardBg, L("main.col." name))
-
-    ; 创建技能行
+        myGui.AddText(pos " y115 h26 Center +0x200" MUI_HeaderBg, L("main.col." name))
+    myGui.AddText("x644 y115 w126 h26 +0x200" MUI_HeaderBg, L("main.col.action"))
+    myGui.AddText("x774 y115 w66 h26 Center +0x200" MUI_HeaderBg, L("main.col.hotkey"))
+    myGui.AddText("x842 y115 w98 h26 Center +0x200" MUI_HeaderBg, L("main.col.interval"))
     myGui.SetFont("s10 norm " text, MUI_FontName)
     CreateSkillRows()
-
-    ; ========== 额外设置卡片 ==========
-    MUI_AddCard(myGui, 12, 376, 696, 284)
-    myGui.SetFont("s11 bold " title, MUI_FontName)
-    myGui.AddText("x32 y390 w200 h24 " MUI_CardBg, L("main.section.extra"))
-    myGui.SetFont("s10 norm " text, MUI_FontName)
     CreateExtraSettings()
 
-    ; ========== 底部控制卡片 ==========
-    MUI_AddCard(myGui, 12, 672, 696, 60)
-    myGui.SetFont("s11 bold", MUI_FontName)
-    statusText := myGui.AddText("x28 y690 w180 h26 -Wrap" MUI_CardBg, L("main.status.prefix") L("state.idle"))
-    statusText.SetFont(muted)  ; 初始未运行=灰
-
-    myGui.SetFont("s9 norm " text, MUI_FontName)
-    myGui.AddText("x208 y693 w50 h22 Right" MUI_CardBg, L("main.toggle.label"))
-    startStopHotkeyCtrl := myGui.AddHotkey("x264 y688 w63", "F1")
-    startStopMouseCtrl := myGui.AddDropDownList("x333 y688 w89 Choose1"
+    ; 底部操作栏
+    MUI_AddCard(myGui, 16, 564, 936, 64)
+    myGui.SetFont("s11 bold " muted, MUI_FontName)
+    statusText := myGui.AddText("x36 y580 w220 h32 +0x200" MUI_CardBg, L("main.status.prefix") L("state.idle"))
+    myGui.SetFont("s10 norm " text, MUI_FontName)
+    myGui.AddText("x244 y582 w79 h28 +0x200 Right" MUI_CardBg, L("main.toggle.label"))
+    startStopHotkeyCtrl := myGui.AddHotkey("x334 y583 w134", "F1")
+    startStopMouseCtrl := myGui.AddDropDownList("x478 y583 w114 Choose1"
         , [L("main.toggle.keyboard"), L("main.toggle.middle"), L("main.toggle.side1"), L("main.toggle.side2")])
-
-    startStopButton := ModernButton(myGui, 434, 682, 160, 40, L("main.start") "  (F1)", "primary", {fontSize: 11, radius: 10})
+    ModernButton(myGui, 642, 577, 108, 38, L("main.save"), "secondary").OnEvent("Click", SaveSettings)
+    startStopButton := ModernButton(myGui, 762, 577, 172, 38, L("main.start") "  (F1)", "primary", {fontSize: 11})
     startStopButton.OnEvent("Click", ToggleMacro)
-    ModernButton(myGui, 602, 682, 94, 40, L("main.save"), "secondary", {fontSize: 10, radius: 10}).OnEvent("Click", SaveSettings)
-
     startStopHotkeyCtrl.OnEvent("Change", OnStartStopKeyboardChanged)
     startStopMouseCtrl.OnEvent("Change", OnStartStopMouseChanged)
 
-    myGui.SetFont("s9 " faint, MUI_FontName)
-    myGui.AddText("x16 y740 w688 h20", L("main.hint"))
+    myGui.SetFont("s9 norm " faint, MUI_FontName)
+    myGui.AddText("x582 y630 w366 h28 Right +0x200", L("main.shortcuts"))
 }
 
 /**
@@ -106,10 +101,8 @@ InitializeGUI() {
     myGui.Opt("+OwnDialogs")
 
     ; 底部状态条（用 Text 代替 StatusBar，以便跟随主题配色）
-    footerOpt := " +0x200 Background" MUI_Hex(MUI_T.footer)
     myGui.SetFont("s9 norm c" MUI_Hex(MUI_T.muted), MUI_FontName)
-    myGui.AddText("x0 y762 w720 h28" footerOpt, "")
-    statusBar := myGui.AddText("x14 y762 w700 h28" footerOpt, L("main.ready"))
+    statusBar := myGui.AddText("x20 y630 w556 h28 +0x4300", L("main.ready"))
     MUI_ApplyNativeTheme(myGui)
 
     ; 先加载设置（在Show之前，避免Tab2内的DropDownList渲染不刷新）
@@ -117,7 +110,7 @@ InitializeGUI() {
     RegisterStartStopHotkey()
 
     ; 显示GUI（此时下拉框值已正确设置，首次渲染即为正确状态）
-    myGui.Show("w720 h794")
+    ShowMainWindow(myGui)
 
     ; 初始焦点放在只读状态栏，避免按键或方向键误改技能配置
     statusBar.Focus()
@@ -131,6 +124,89 @@ InitializeGUI() {
 
     ; 退出兜底：停止定时器并释放所有被按住的按键，避免退出后游戏里按键卡住
     OnExit(CleanupOnExit)
+}
+
+; 高缩放或小屏时给超出工作区的方向加滚动条，避免启停栏落在任务栏下。
+ShowMainWindow(gui) {
+    MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
+    scale := A_ScreenDPI / 96
+    w := Round(968 * scale), h := Round(660 * scale)
+    frame := Buffer(16, 0)
+    style := DllCall("GetWindowLongW", "Ptr", gui.Hwnd, "Int", -16, "UInt")
+    exStyle := DllCall("GetWindowLongW", "Ptr", gui.Hwnd, "Int", -20, "UInt")
+    DllCall("AdjustWindowRectEx", "Ptr", frame, "UInt", style, "Int", false, "UInt", exStyle)
+    maxW := right - left - NumGet(frame, 8, "Int") + NumGet(frame, 0, "Int")
+    maxH := bottom - top - NumGet(frame, 12, "Int") + NumGet(frame, 4, "Int")
+    if (w <= maxW && h <= maxH) {
+        gui.Show("w968 h660")
+        return
+    }
+    vertical := h > maxH || (w > maxW && h > maxH - SysGet(3))
+    horizontal := w > maxW - (vertical ? SysGet(2) : 0)
+    if vertical
+        gui.Opt("+0x200000")
+    if horizontal
+        gui.Opt("+0x100000")
+    pageW := horizontal ? Floor((maxW - (vertical ? SysGet(2) : 0)) / scale) : 968
+    pageH := vertical ? Floor((maxH - (horizontal ? SysGet(3) : 0)) / scale) : 660
+    gui.Show("Hide w" pageW " h" pageH)
+    MUI_GetClientSize(gui.Hwnd, &cw, &ch)
+    for axis, extent in [w, h] {
+        page := axis = 1 ? cw : ch
+        if (page >= extent)
+            continue
+        info := Buffer(28, 0) ; SCROLLINFO：范围和可见页大小使用物理像素
+        NumPut("UInt", 28, "UInt", 3, "Int", 0, "Int", extent - 1, "UInt", page, info)
+        DllCall("SetScrollInfo", "Ptr", gui.Hwnd, "Int", axis - 1, "Ptr", info, "Int", true)
+        OnMessage(0x114 + axis - 1, ScrollMainWindow.Bind(page, extent - page))
+    }
+    gui.Show()
+    ; Hotkey 不支持 Focus 事件，键盘导航完成后再读取实际焦点。
+    OnMessage(0x100, ScrollAfterTab)
+}
+
+ScrollAfterTab(wParam, lParam, msg, hwnd) {
+    if (wParam = 9 && WinActive(myGui.Hwnd))
+        SetTimer(RevealFocusedControl, -1)
+}
+
+; Tab 切换焦点时只滚动遮住控件的部分。初始焦点在只读状态栏，保留顶部视图。
+RevealFocusedControl() {
+    ctrl := myGui.FocusedCtrl
+    if (!ctrl || ctrl = statusBar)
+        return
+    rc := Buffer(16, 0)
+    DllCall("GetWindowRect", "Ptr", ctrl.Hwnd, "Ptr", rc)
+    DllCall("MapWindowPoints", "Ptr", 0, "Ptr", myGui.Hwnd, "Ptr", rc, "UInt", 2)
+    MUI_GetClientSize(myGui.Hwnd, &cw, &ch)
+    for i, page in [cw, ch] {
+        axis := i - 1
+        start := NumGet(rc, axis * 4, "Int")
+        end := NumGet(rc, axis * 4 + 8, "Int")
+        distance := start < 0 ? start : Max(0, end - page)
+        if distance {
+            pos := DllCall("GetScrollPos", "Ptr", myGui.Hwnd, "Int", axis)
+            PostMessage(0x114 + axis, (Max(0, pos + distance) << 16) | 4, 0, , myGui.Hwnd)
+        }
+    }
+}
+
+ScrollMainWindow(page, limit, wParam, lParam, msg, hwnd) {
+    if (hwnd != myGui.Hwnd || lParam) ; 忽略数字框等子控件的滚动通知
+        return
+    axis := msg - 0x114
+    pos := DllCall("GetScrollPos", "Ptr", hwnd, "Int", axis)
+    step := Round(36 * A_ScreenDPI / 96)
+    targets := [pos - step, pos + step, pos - page, pos + page, wParam >> 16, wParam >> 16, 0, limit]
+    command := wParam & 0xFFFF
+    if (command >= targets.Length)
+        return
+    target := Max(0, Min(limit, targets[command + 1]))
+    DllCall("SetScrollPos", "Ptr", hwnd, "Int", axis, "Int", target, "Int", true)
+    delta := pos - target
+    DllCall("ScrollWindow", "Ptr", hwnd, "Int", axis ? 0 : delta, "Int", axis ? delta : 0, "Ptr", 0, "Ptr", 0)
+    WinRedraw(hwnd)
+    return 0
 }
 
 /**
@@ -162,7 +238,9 @@ UpdateStartStopButton() {
     if (startStopButton = "")
         return
     key := GetStartStopHotkeyDisplay()
-    startStopButton.Text := (isRunning ? L("main.stop") : L("main.start")) . "  (" . key . ")"
+    action := isRunning ? L("main.stop") : L("main.start")
+    startStopButton.ctrl.ToolTip := action "  (" key ")"
+    startStopButton.Text := StrLen(key) > 10 ? action : startStopButton.ctrl.ToolTip
     startStopButton.SetStyle(isRunning ? "danger" : "primary")
 }
 

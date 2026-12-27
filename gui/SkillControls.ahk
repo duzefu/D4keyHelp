@@ -1,7 +1,9 @@
-; ========== 技能控件（仿D3keyHelper表格风格） ==========
+; ========== 技能控件 ==========
 ; 表头、技能行和交互行共用列位置，预留英文策略名及下拉箭头宽度。
-global skillColumns := {hotkey: "x130 w90", strategy: "x230 w120", interval: "x360 w120"
-    , delay: "x490 w90", random: "x590 w80"}
+global skillColumns := {hotkey: "x122 w92", strategy: "x224 w120", interval: "x354 w96"
+    , delay: "x460 w76", random: "x544 w56"}
+
+SkillRowY(index, split) => 152 + (index - 1) * (split ? 37 : 44)
 
 /**
  * 创建技能行（4个技能 + 左键技能 + 右键技能）
@@ -17,11 +19,11 @@ CreateSkillRows() {
     defaultKeys := ["1", "2", "3", "4", "LButton", "RButton"]
 
     Loop 6 {
-        yPos := 134 + (A_Index - 1) * 38
+        yPos := SkillRowY(A_Index, false)
         row := A_Index
 
         ; 行标签
-        label := myGui.AddText("x25 y" (yPos + 4) " w95 h22 Right" MUI_CardBg, skillLabels[row])
+        label := myGui.AddText("x36 y" yPos " w84 h26 +0x200" MUI_CardBg, skillLabels[row])
 
         ; 快捷键（技能1-4用Hotkey；左右键用可输入的下拉框：下拉选鼠标左/右键，或直接输入键名）
         if (row <= 4) {
@@ -46,7 +48,7 @@ CreateSkillRows() {
         delayUpDown := myGui.AddUpDown("0x80 Range-30000-30000", 10)
 
         ; 延迟随机复选框
-        randomCheck := myGui.AddCheckbox("x624 y" (yPos + 3) " Checked" MUI_CardBg, "")
+        randomCheck := myGui.AddCheckbox("x566 y" yPos " w22 h26 Checked" MUI_CardBg, "")
 
         ; 构造行数据对象
         rowData := {
@@ -87,19 +89,21 @@ CreateSkillRows() {
 
 CreateSplitControls() {
     global splitControls
-    toggle := myGui.AddCheckbox("x522 y77 w128 h23" MUI_CardBg, L("split.enable"))
-    ModernButton(myGui, 654, 72, 30, 30, "?", "secondary", {radius: 15, fontSize: 10})
+    toggle := myGui.AddCheckbox("x468 y79 w96 h26" MUI_CardBg, L("split.enable"))
+    ModernButton(myGui, 568, 79, 26, 26, "?", "secondary", {radius: 13, fontSize: 9})
         .OnEvent("Click", (*) => MsgBox(L("split.help"), L("split.enable"), "Iconi"))
-    label := myGui.AddText("Hidden x25 y330 w95 h22 Right" MUI_CardBg, L("split.interact"))
-    key := myGui.AddComboBox(skillColumns.hotkey " Hidden y326", GetMouseSlotKeyNames())
+    pos := " Hidden y" SkillRowY(7, true)
+    label := myGui.AddText("x36 w84 h26 +0x200" pos MUI_CardBg, L("split.interact"))
+    key := myGui.AddComboBox(skillColumns.hotkey pos, GetMouseSlotKeyNames())
     SetMouseSlotKey(key, "LButton")
-    mode := myGui.AddDropDownList(skillColumns.strategy " Hidden y326 Choose1"
+    key.ToolTip := L("mouseKey.tip")
+    mode := myGui.AddDropDownList(skillColumns.strategy pos " Choose1"
         , [L("split.manual"), L("split.pause"), L("split.repeat")])
     ; 自动连点和技能行共用执行间隔列，与暂停模式的恢复延迟分开记忆。
-    interval := myGui.AddEdit(skillColumns.interval " Hidden y326 Number Limit5", "300")
+    interval := myGui.AddEdit(skillColumns.interval pos " Number Limit5", "300")
     intervalSpinner := myGui.AddUpDown("Hidden 0x80 Range20-60000", 300)
-    delayLabel := myGui.AddText(skillColumns.interval " Hidden y330 h22 Right" MUI_CardBg, L("split.delay"))
-    delay := myGui.AddEdit(skillColumns.delay " Hidden y326 Number Limit5", "500")
+    delayLabel := myGui.AddText(skillColumns.interval pos " h26 Right +0x200" MUI_CardBg, L("split.delay"))
+    delay := myGui.AddEdit(skillColumns.delay pos " Number Limit5", "500")
     spinner := myGui.AddUpDown("Hidden 0x80 Range0-60000", 500)
     splitControls := {enable: toggle, label: label, key: key, mode: mode, delayLabel: delayLabel
         , delay: delay, spinner: spinner, interval: interval, intervalSpinner: intervalSpinner, alternateKey: ""}
@@ -144,11 +148,11 @@ UpdateSplitLayout() {
     mouseControls.left.label.Text := L(enabled ? "split.basic" : "skill.left")
     ; 窗口尺寸不变，拆分时收紧行距为交互行留出位置。
     rows := [skillControls[1], skillControls[2], skillControls[3], skillControls[4], mouseControls.left, mouseControls.right]
+    ; 首行位置不随拆分变化，保留小屏窗口的滚动偏移。
+    rows[1].label.GetPos(, &firstY)
     for i, row in rows {
-        y := 134 + (i - 1) * (enabled ? 32 : 38)
-        row.label.Move(, y + 4)
-        row.random.Move(, y + 3)
-        for ctrl in [row.key, row.strategy, row.interval, row.intervalUpDown, row.delay, row.delayUpDown]
+        y := firstY + SkillRowY(i, enabled) - SkillRowY(1, enabled)
+        for ctrl in [row.label, row.random, row.key, row.strategy, row.interval, row.intervalUpDown, row.delay, row.delayUpDown]
             ctrl.Move(, y)
     }
     for ctrl in [splitControls.label, splitControls.key, splitControls.mode]

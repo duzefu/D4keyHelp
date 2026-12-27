@@ -3,7 +3,8 @@
 global MUI_gdipToken := 0
 global MUI_FontName := "Microsoft YaHei UI"
 global MUI_CardBitmaps := []
-global MUI_HotkeySubclassCb := 0
+global MUI_HeaderBg := ""
+global MUI_FieldSubclassCb := 0
 
 ; 当前主题与调色板（RGB），由 MUI_SetTheme 设置
 global MUI_Theme := "light"
@@ -27,22 +28,21 @@ MUI_LoadThemeSetting(file) {
  * 设置主题调色板与按钮样式（在创建 GUI 之前调用）
  */
 MUI_SetTheme(name) {
-    global MUI_Theme, MUI_T, MUI_CardBg
+    global MUI_Theme, MUI_T, MUI_CardBg, MUI_HeaderBg
     MUI_Theme := (name = "dark") ? "dark" : "light"
 
     if (MUI_Theme = "dark") {
         MUI_T := {
-            window: 0x18181B, card: 0x232326, cardBorder: 0x323238, segTrack: 0x2E2E33,
-            title: 0xF4F4F5, text: 0xE4E4E7, muted: 0xA1A1AA, faint: 0x71717A,
-            input: 0x2E2E33, inputText: 0xF4F4F5, footer: 0x131316
+            window: 0x141417, card: 0x202024, cardBorder: 0x38383E, segTrack: 0x29292F,
+            title: 0xFCF6F1, text: 0xE8E5E5, muted: 0xBAB6BB, faint: 0xAAA6AE,
+            input: 0x19191D, inputText: 0xF5F2F1, fieldBorder: 0x505056, header: 0x2B2B31, accent: 0xFA9588
         }
         ModernButton.Styles := Map(
-            "primary",   {fill: [0x2563EB, 0x1D4ED8, 0x1E40AF], text: 0xFFFFFF, border: "", bold: true},
-            "danger",    {fill: [0xDC2626, 0xB91C1C, 0x991B1B], text: 0xFFFFFF, border: "", bold: true},
-            "secondary", {fill: [0x2E2E33, 0x3A3A40, 0x46464D], text: 0xE4E4E7, border: 0x3F3F46, bold: false},
-            "soft",      {fill: [0x1E2A44, 0x24345A, 0x2B3F6E], text: 0x93C5FD, border: "", bold: false},
-            "segOn",     {fill: [0x45454D, 0x45454D, 0x4E4E57], text: 0xFFFFFF, border: "", bold: true},
-            "segOff",    {fill: [0x2E2E33, 0x38383E, 0x42424A], text: 0xA1A1AA, border: "", bold: false}
+            "primary",   {fill: [0xB43741, 0xC93F49, 0x932932], text: 0xFFFFFF, border: "", bold: true},
+            "danger",    {fill: [0xEA6664, 0xFA7975, 0xDE5757], text: 0x201113, border: "", bold: true},
+            "secondary", {fill: [0x2C2C32, 0x39393F, 0x424249], text: MUI_T.text, border: 0x48484F, bold: false},
+            "soft",      {fill: [0x43292F, 0x562F36, 0x622E35], text: 0xFFADA3, border: "", bold: false},
+            "segOff",    {fill: [MUI_T.segTrack, 0x37373E, 0x43434A], text: MUI_T.muted, border: "", bold: false}
         )
         ; 让下拉列表等系统弹出部分跟随深色（uxtheme 序号 135: SetPreferredAppMode, 2=ForceDark）
         try {
@@ -52,51 +52,50 @@ MUI_SetTheme(name) {
         }
     } else {
         MUI_T := {
-            window: 0xF3F4F6, card: 0xFFFFFF, cardBorder: 0xE5E7EB, segTrack: 0xE5E7EB,
-            title: 0x111827, text: 0x1F2937, muted: 0x6B7280, faint: 0x9CA3AF,
-            input: 0xFFFFFF, inputText: 0x1F2937, footer: 0xE5E7EB
+            window: 0xF3F1EF, card: 0xFFFFFF, cardBorder: 0xDDDAD8, segTrack: 0xE5E2E0,
+            title: 0x252326, text: 0x353238, muted: 0x625F66, faint: 0x69656B,
+            input: 0xFFFFFF, inputText: 0x27252A, fieldBorder: 0xC8C5C6, header: 0xF5F4F3, accent: 0xA32636
         }
         ModernButton.Styles := Map(
-            "primary",   {fill: [0x2563EB, 0x1D4ED8, 0x1E40AF], text: 0xFFFFFF, border: "", bold: true},
-            "danger",    {fill: [0xEF4444, 0xDC2626, 0xB91C1C], text: 0xFFFFFF, border: "", bold: true},
-            "secondary", {fill: [0xFFFFFF, 0xF3F4F6, 0xE5E7EB], text: 0x374151, border: 0xD1D5DB, bold: false},
-            "soft",      {fill: [0xEFF6FF, 0xDBEAFE, 0xBFDBFE], text: 0x1D4ED8, border: "", bold: false},
-            "segOn",     {fill: [0xFFFFFF, 0xFFFFFF, 0xF9FAFB], text: 0x2563EB, border: "", bold: true},
-            "segOff",    {fill: [0xE5E7EB, 0xD7DAE0, 0xCBD0D8], text: 0x4B5563, border: "", bold: false}
+            "primary",   {fill: [0xA32636, 0xBD3041, 0x84202E], text: 0xFFFFFF, border: "", bold: true},
+            "danger",    {fill: [0xD3312D, 0xBC2525, 0x9E1F1F], text: 0xFFFFFF, border: "", bold: true},
+            "secondary", {fill: [0xFFFFFF, 0xF5F4F3, 0xECEAE9], text: MUI_T.text, border: 0xD4D0D0, bold: false},
+            "soft",      {fill: [0xFBECEE, 0xF8DEE1, 0xF4CFD3], text: MUI_T.accent, border: "", bold: false},
+            "segOff",    {fill: [MUI_T.segTrack, 0xF1EEEC, 0xD8D4D2], text: 0x504D52, border: "", bold: false}
         )
     }
+    ModernButton.Styles["segOn"] := ModernButton.Styles["primary"]
     MUI_CardBg := " Background" MUI_Hex(MUI_T.card)
+    MUI_HeaderBg := " Background" MUI_Hex(MUI_T.header)
 }
 
 /**
- * 深色主题下处理原生控件（在所有控件创建完成后、Show 之前调用）
+ * 只接管外观，输入、下拉列表及按键处理仍交给原生控件。
  */
 MUI_ApplyNativeTheme(gui) {
-    global MUI_Theme, MUI_T, MUI_HotkeySubclassCb
-    if (MUI_Theme != "dark")
-        return
-
-    ; 深色标题栏（Win10 20H1+ 为 20，更早版本为 19）
-    if DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", gui.Hwnd, "Int", 20, "Int*", 1, "Int", 4) != 0
+    global MUI_FieldSubclassCb
+    dark := MUI_Theme = "dark"
+    if dark && DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", gui.Hwnd, "Int", 20, "Int*", 1, "Int", 4) != 0
         DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", gui.Hwnd, "Int", 19, "Int*", 1, "Int", 4)
 
+    if !MUI_FieldSubclassCb
+        MUI_FieldSubclassCb := CallbackCreate(MUI_FieldProc, "F", 6)
     for ctrl in gui {
         switch ctrl.Type {
-            case "Edit", "ComboBox":
+            case "Edit", "ComboBox", "DDL", "DropDownList":
                 ctrl.Opt("Background" MUI_Hex(MUI_T.input))
                 ctrl.SetFont("c" MUI_Hex(MUI_T.inputText))
-                DllCall("uxtheme\SetWindowTheme", "Ptr", ctrl.Hwnd, "Str", "DarkMode_CFD", "Ptr", 0)
-            case "DDL":
-                DllCall("uxtheme\SetWindowTheme", "Ptr", ctrl.Hwnd, "Str", "DarkMode_CFD", "Ptr", 0)
-            case "UpDown":
-                ; 去掉视觉样式，使用灰色经典箭头，避免亮白色块
-                DllCall("uxtheme\SetWindowTheme", "Ptr", ctrl.Hwnd, "Str", "", "Str", "")
-            case "Hotkey":
-                ; 系统快捷键控件不支持自定义颜色，改为子类化自绘
-                if !MUI_HotkeySubclassCb
-                    MUI_HotkeySubclassCb := CallbackCreate(MUI_HotkeySubclassProc, "F", 6)
-                DllCall("comctl32\SetWindowSubclass", "Ptr", ctrl.Hwnd, "Ptr", MUI_HotkeySubclassCb, "UPtr", 1, "UPtr", 0)
-                DllCall("uxtheme\SetWindowTheme", "Ptr", ctrl.Hwnd, "Str", "DarkMode_CFD", "Ptr", 0)
+                if ctrl.Type = "Edit"
+                    SendMessage(0xD3, 1, Round(6 * A_ScreenDPI / 96), ctrl) ; EM_SETMARGINS
+            case "UpDown", "CheckBox", "Hotkey":
+            default:
+                continue
+        }
+        if dark && ctrl.Type != "CheckBox"
+            DllCall("uxtheme\SetWindowTheme", "Ptr", ctrl.Hwnd, "Str", "DarkMode_CFD", "Ptr", 0)
+        if ctrl.Type != "ComboBox" {
+            ddl := ctrl.Type = "DDL" || ctrl.Type = "DropDownList"
+            DllCall("comctl32\SetWindowSubclass", "Ptr", ctrl.Hwnd, "Ptr", MUI_FieldSubclassCb, "UPtr", 1, "UPtr", ddl)
         }
     }
 }
@@ -116,11 +115,11 @@ MUI_HotkeyText(hwnd) {
         return L("common.none")
     text := ""
     if (mods & 0x2)
-        text .= "Ctrl + "
+        text .= "Ctrl+"
     if (mods & 0x1)
-        text .= "Shift + "
+        text .= "Shift+"
     if (mods & 0x4)
-        text .= "Alt + "
+        text .= "Alt+"
     scan := DllCall("MapVirtualKeyW", "UInt", vk, "UInt", 0, "UInt")
     lp := (scan << 16) | ((mods & 0x8) ? (1 << 24) : 0)
     buf := Buffer(128, 0)
@@ -131,64 +130,115 @@ MUI_HotkeyText(hwnd) {
     return text . name
 }
 
-MUI_HotkeySubclassProc(hWnd, uMsg, wParam, lParam, uIdSubclass, dwRefData) {
-    global MUI_T
-    if (uMsg = 0x0014)  ; WM_ERASEBKGND
-        return 1
-    if (uMsg = 0x0085) {  ; WM_NCPAINT：边框改为深灰，避免系统绘制的白色 ClientEdge
-        hdc := DllCall("GetWindowDC", "Ptr", hWnd, "Ptr")
-        wr := Buffer(16, 0)
-        DllCall("GetWindowRect", "Ptr", hWnd, "Ptr", wr)
-        w := NumGet(wr, 8, "Int") - NumGet(wr, 0, "Int")
-        h := NumGet(wr, 12, "Int") - NumGet(wr, 4, "Int")
-        rc := Buffer(16, 0)
-        ; 排除客户区，只绘制边框区域
-        pt := Buffer(8, 0)
-        DllCall("ClientToScreen", "Ptr", hWnd, "Ptr", pt)
-        cx := NumGet(pt, 0, "Int") - NumGet(wr, 0, "Int")
-        cy := NumGet(pt, 4, "Int") - NumGet(wr, 4, "Int")
-        MUI_GetClientSize(hWnd, &cw, &ch)
-        DllCall("ExcludeClipRect", "Ptr", hdc, "Int", cx, "Int", cy, "Int", cx + cw, "Int", cy + ch)
-        NumPut("Int", 0, "Int", 0, "Int", w, "Int", h, rc)
-        inner := DllCall("CreateSolidBrush", "UInt", MUI_BGR(MUI_T.input), "Ptr")
-        outer := DllCall("CreateSolidBrush", "UInt", MUI_BGR(0x71717A), "Ptr")
-        DllCall("FillRect", "Ptr", hdc, "Ptr", rc, "Ptr", inner)
-        DllCall("FrameRect", "Ptr", hdc, "Ptr", rc, "Ptr", outer)
-        DllCall("DeleteObject", "Ptr", inner)
-        DllCall("DeleteObject", "Ptr", outer)
-        DllCall("ReleaseDC", "Ptr", hWnd, "Ptr", hdc)
-        return 0
+MUI_FieldProc(hWnd, uMsg, wParam, lParam, id, ddl) {
+    ; 下拉框切换选项和焦点时会绕开 WM_PAINT 直接画选中项，随后刷新整框。
+    if ddl && (uMsg = 0x14E || uMsg = 0x111 || uMsg = 0x100 || uMsg = 7 || uMsg = 8 || uMsg = 0x14F) {
+        result := DllCall("comctl32\DefSubclassProc", "Ptr", hWnd, "UInt", uMsg, "Ptr", wParam, "Ptr", lParam, "Ptr")
+        DllCall("InvalidateRect", "Ptr", hWnd, "Ptr", 0, "Int", false)
+        return result
     }
-    if (uMsg = 0x000F) {  ; WM_PAINT
-        ps := Buffer(A_PtrSize = 8 ? 72 : 64, 0)
-        hdc := DllCall("BeginPaint", "Ptr", hWnd, "Ptr", ps, "Ptr")
-        rc := Buffer(16, 0)
-        DllCall("GetClientRect", "Ptr", hWnd, "Ptr", rc)
-        brush := DllCall("CreateSolidBrush", "UInt", MUI_BGR(MUI_T.input), "Ptr")
-        DllCall("FillRect", "Ptr", hdc, "Ptr", rc, "Ptr", brush)
-        DllCall("DeleteObject", "Ptr", brush)
-
-        hFont := DllCall("SendMessageW", "Ptr", hWnd, "UInt", 0x31, "Ptr", 0, "Ptr", 0, "Ptr")  ; WM_GETFONT
-        oldFont := DllCall("SelectObject", "Ptr", hdc, "Ptr", hFont, "Ptr")
-        DllCall("SetBkMode", "Ptr", hdc, "Int", 1)
-        DllCall("SetTextColor", "Ptr", hdc, "UInt", MUI_BGR(MUI_T.inputText))
-
-        text := MUI_HotkeyText(hWnd)
-        pad := Round(2 * A_ScreenDPI / 96)
-        NumPut("Int", pad, rc, 0)
-        DllCall("DrawTextW", "Ptr", hdc, "Str", text, "Int", -1, "Ptr", rc, "UInt", 0x824)  ; SINGLELINE|VCENTER|NOPREFIX
-
-        ; 光标放在文字末尾
-        calc := Buffer(16, 0)
-        DllCall("DrawTextW", "Ptr", hdc, "Str", text, "Int", -1, "Ptr", calc, "UInt", 0xC20)  ; CALCRECT|SINGLELINE|NOPREFIX
-        textH := NumGet(calc, 12, "Int")
-        DllCall("SetCaretPos", "Int", pad + NumGet(calc, 8, "Int"), "Int", (NumGet(rc, 12, "Int") - textH) // 2)
-
-        DllCall("SelectObject", "Ptr", hdc, "Ptr", oldFont)
-        DllCall("EndPaint", "Ptr", hWnd, "Ptr", ps)
-        return 0
+    ; 仅在重绘消息中查询控件，窗口销毁期间让系统自行处理。
+    if (uMsg = 0xF || uMsg = 0x318 || uMsg = 0x85) && (ctrl := GuiCtrlFromHwnd(hWnd)) {
+        if (uMsg = 0x85) {
+            if (ctrl.Type = "Hotkey" || ctrl.Type = "Edit")
+                return MUI_FieldBorder(hWnd)
+        } else if (ctrl.Type != "Edit") {
+            ; WM_PAINT / WM_PRINTCLIENT 共用一套绘制，后者使用调用者传入的 DC。
+            ps := Buffer(72, 0)
+            dc := uMsg = 0xF ? DllCall("BeginPaint", "Ptr", hWnd, "Ptr", ps, "Ptr") : wParam
+            if dc {
+                saved := DllCall("SaveDC", "Ptr", dc)
+                try MUI_PaintField(ctrl, dc)
+                finally {
+                    DllCall("RestoreDC", "Ptr", dc, "Int", saved)
+                    if (uMsg = 0xF)
+                        DllCall("EndPaint", "Ptr", hWnd, "Ptr", ps)
+                }
+            }
+            return 0
+        }
     }
     return DllCall("comctl32\DefSubclassProc", "Ptr", hWnd, "UInt", uMsg, "Ptr", wParam, "Ptr", lParam, "Ptr")
+}
+
+MUI_FieldBorder(hWnd) {
+    dc := DllCall("GetWindowDC", "Ptr", hWnd, "Ptr")
+    rc := Buffer(16, 0)
+    DllCall("GetWindowRect", "Ptr", hWnd, "Ptr", rc)
+    DllCall("OffsetRect", "Ptr", rc, "Int", -NumGet(rc, 0, "Int"), "Int", -NumGet(rc, 4, "Int"))
+    brush := DllCall("GetStockObject", "Int", 18, "Ptr")  ; DC_BRUSH
+    DllCall("SetDCBrushColor", "Ptr", dc, "UInt", MUI_BGR(MUI_T.fieldBorder))
+    DllCall("FrameRect", "Ptr", dc, "Ptr", rc, "Ptr", brush)
+    DllCall("InflateRect", "Ptr", rc, "Int", -1, "Int", -1)
+    DllCall("SetDCBrushColor", "Ptr", dc, "UInt", MUI_BGR(MUI_T.input))
+    DllCall("FrameRect", "Ptr", dc, "Ptr", rc, "Ptr", brush)
+    DllCall("ReleaseDC", "Ptr", hWnd, "Ptr", dc)
+    return 0
+}
+
+; 用同一套画笔绘制上下箭头、下拉箭头和勾选标记。
+MUI_Tick(dc, x, y, dx, dy, color, check := false) {
+    pen := DllCall("CreatePen", "Int", 0, "Int", Max(1, Round(A_ScreenDPI / 72)), "UInt", MUI_BGR(color), "Ptr")
+    old := DllCall("SelectObject", "Ptr", dc, "Ptr", pen, "Ptr")
+    DllCall("MoveToEx", "Ptr", dc, "Int", x - dx, "Int", y, "Ptr", 0)
+    DllCall("LineTo", "Ptr", dc, "Int", x, "Int", y + dy)
+    DllCall("LineTo", "Ptr", dc, "Int", x + dx + (check ? 2 : 0), "Int", check ? y - dy : y)
+    DllCall("SelectObject", "Ptr", dc, "Ptr", old)
+    DllCall("DeleteObject", "Ptr", pen)
+}
+
+MUI_PaintField(ctrl, dc) {
+    hwnd := ctrl.Hwnd, kind := ctrl.Type, scale := A_ScreenDPI / 96
+    MUI_GetClientSize(hwnd, &w, &h)
+    focus := DllCall("GetFocus", "Ptr") = hwnd
+    edge := focus ? MUI_T.accent : MUI_T.fieldBorder
+    ink := ctrl.Enabled ? MUI_T.inputText : MUI_T.faint
+    brush := DllCall("GetStockObject", "Int", 18, "Ptr")
+    rect := Buffer(16, 0)
+    NumPut("Int", w, "Int", h, rect, 8)
+    bg := kind = "CheckBox" ? MUI_T.card : MUI_T.input
+    DllCall("SetDCBrushColor", "Ptr", dc, "UInt", MUI_BGR(bg))
+    DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
+    pad := Round(6 * scale), dx := Round(4 * scale), dy := Round(3 * scale)
+    switch kind {
+        case "CheckBox":
+            size := Round(13 * scale), top := (h - size) // 2
+            checked := ctrl.Value = 1
+            color := !ctrl.Enabled ? MUI_T.faint : checked ? ModernButton.Styles["primary"].fill[1] : MUI_T.muted
+            DllCall("SelectObject", "Ptr", dc, "Ptr", DllCall("GetStockObject", "Int", 19, "Ptr"))
+            DllCall("SelectObject", "Ptr", dc, "Ptr", brush)
+            DllCall("SetDCPenColor", "Ptr", dc, "UInt", MUI_BGR(color))
+            DllCall("SetDCBrushColor", "Ptr", dc, "UInt", MUI_BGR(checked ? color : bg))
+            DllCall("RoundRect", "Ptr", dc, "Int", 0, "Int", top, "Int", size, "Int", top + size, "Int", dx, "Int", dx)
+            if checked
+                MUI_Tick(dc, size // 2 - 1, h // 2, dy, dy, 0xFFFFFF, true)
+            if focus
+                DllCall("DrawFocusRect", "Ptr", dc, "Ptr", rect)
+            pad := size + pad
+            text := ctrl.Text
+        case "Hotkey":
+            text := MUI_HotkeyText(hwnd)
+        default:
+            DllCall("SetDCBrushColor", "Ptr", dc, "UInt", MUI_BGR(edge))
+            DllCall("FrameRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
+            if (kind = "UpDown") {
+                MUI_Tick(dc, w // 2, (h + 2 * dy) // 4, dx, -dy, MUI_T.muted)
+                MUI_Tick(dc, w // 2, (3 * h - 2 * dy) // 4, dx, dy, MUI_T.muted)
+                return
+            }
+            MUI_Tick(dc, w - 2 * pad, (h - dy) // 2, dx, dy, MUI_T.muted)
+            NumPut("Int", w - 3 * pad, rect, 8)
+            text := ctrl.Text
+    }
+    DllCall("SelectObject", "Ptr", dc, "Ptr", SendMessage(0x31, 0, 0, ctrl))
+    DllCall("SetBkMode", "Ptr", dc, "Int", 1)
+    DllCall("SetTextColor", "Ptr", dc, "UInt", MUI_BGR(ink))
+    NumPut("Int", pad, rect)
+    DllCall("DrawTextW", "Ptr", dc, "Str", text, "Int", -1, "Ptr", rect, "UInt", 0x824)
+    if (kind = "Hotkey" && focus) {
+        DllCall("DrawTextW", "Ptr", dc, "Str", text, "Int", -1, "Ptr", rect, "UInt", 0xC20)
+        DllCall("SetCaretPos", "Int", NumGet(rect, 8, "Int"), "Int", (h - NumGet(rect, 12, "Int")) // 2)
+    }
 }
 
 /**
@@ -276,6 +326,8 @@ MUI_RenderRoundRect(wPx, hPx, s) {
     }
     DllCall("gdiplus\GdipDeletePath", "Ptr", path)
 
+    if s.HasProp("icon")
+        MUI_DrawIcon(G, s.icon, wPx)
     if (s.HasProp("text") && s.text != "") {
         family := 0, font := 0, fmt := 0, tBrush := 0
         if DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", MUI_FontName, "Ptr", 0, "Ptr*", &family) != 0
@@ -327,6 +379,8 @@ MUI_AddCard(gui, x, y, w, h, opts := "") {
         border: opts.HasProp("border") ? opts.border : MUI_T.cardBorder,
         radius: opts.HasProp("radius") ? opts.radius : 12
     }
+    if opts.HasProp("icon")
+        s.icon := opts.icon
     pic := gui.AddPicture("x" x " y" y " w" w " h" h " +0x4E", "")
     MUI_GetClientSize(pic.Hwnd, &wPx, &hPx)
     hbm := MUI_RenderRoundRect(wPx, hPx, s)
@@ -335,6 +389,48 @@ MUI_AddCard(gui, x, y, w, h, opts := "") {
         DllCall("DeleteObject", "Ptr", prev)
     MUI_CardBitmaps.Push(hbm)
     return pic
+}
+
+; 图标路径按 24 × 24 设计，随控件实际像素尺寸绘制。
+MUI_DrawIcon(g, name, size) {
+    static paths := Map(
+        "mark", [[12,3,19,10,12,21,5,10,12,3], [3,5,5,10,12,14,19,10,21,5], [12,9,12,20]],
+        "skills", [[14,2,4,14,11,14,10,22,20,9,13,9,14,2]],
+        "extra", [[2,6,7,6], [11,6,22,6], [7,4,11,4,11,8,7,8,7,4],
+            [2,17,14,17], [18,17,22,17], [14,15,18,15,18,19,14,19,14,15]],
+        "health", [[1,12,6,12,10,3,14,21,18,12,23,12]],
+        "tools", [[8,4,8,8,12,12,16,12,19,9,20,13,16,17,11,17,6,22,2,18,7,13,5,9,5,6,8,4]])
+    scale := size / 24, pen := 0
+    color := name = "mark" ? 0xFFFFFF : MUI_T.accent
+    DllCall("gdiplus\GdipCreatePen1", "UInt", 0xFF000000 | color, "Float", scale * (name = "mark" ? 1.4 : 2), "Int", 2, "Ptr*", &pen)
+    DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", pen, "Int", 2)
+    for line in paths[name] {
+        points := Buffer(line.Length * 4)
+        for i, v in line
+            NumPut("Float", v * scale, points, (i - 1) * 4)
+        DllCall("gdiplus\GdipDrawLines", "Ptr", g, "Ptr", pen, "Ptr", points, "Int", line.Length // 2)
+    }
+    DllCall("gdiplus\GdipDeletePen", "Ptr", pen)
+}
+
+MUI_Icon(gui, x, y, size, name, bg) {
+    fill := name = "mark" ? ModernButton.Styles["primary"].fill[1] : bg
+    MUI_AddCard(gui, x, y, size, size, {bg: bg, fill: fill, border: "", radius: 8, icon: name})
+}
+
+MUI_Heading(gui, x, y, name) {
+    MUI_Icon(gui, x, y + 3, 20, name, MUI_T.card)
+    gui.SetFont("s11 bold c" MUI_Hex(MUI_T.title), MUI_FontName)
+    gui.AddText("x" (x + 28) " y" y " w140 h26 +0x200" MUI_CardBg, L("main.section." name))
+}
+
+MUI_HeaderStrip(gui, x, width) {
+    gui.SetFont("s9 norm c" MUI_Hex(MUI_T.muted), MUI_FontName)
+    gui.AddText("x" x " y115 w" width " h26" MUI_HeaderBg)
+}
+
+MUI_Divider(gui, x, y, width) {
+    gui.AddText("x" x " y" y " w" width " h1 Background" MUI_Hex(MUI_T.cardBorder))
 }
 
 ; ========== 圆角按钮 ==========
@@ -451,7 +547,41 @@ MUI_OnSetCursor(wParam, lParam, msg, hwnd) {
     }
 }
 
+; 鼠标停留时显示控件说明，状态栏可查看被省略的完整信息。
+MUI_CheckTip(hwnd := 0) {
+    static last := 0, shown := ""
+    if hwnd {
+        if (last = hwnd)
+            return
+        last := hwnd
+        shown := ""
+        ToolTip(,,, 19)
+        SetTimer(MUI_CheckTip, -550)
+        return
+    }
+    MouseGetPos(,,, &under, 2)
+    if (!under || under != last || !(ctrl := GuiCtrlFromHwnd(under))) {
+        last := 0
+        ToolTip(,,, 19)
+        return
+    }
+    if (ctrl.Type = "Hotkey")
+        text := MUI_HotkeyText(ctrl.Hwnd)
+    else if (ctrl = statusBar)
+        text := ctrl.Text
+    else if ctrl.HasProp("ToolTip")
+        text := ctrl.ToolTip
+    else
+        return
+    if (shown != text) {
+        ToolTip(text,,, 19)
+        shown := text
+    }
+    SetTimer(MUI_CheckTip, -150)
+}
+
 MUI_OnMouseMove(wParam, lParam, msg, hwnd) {
+    MUI_CheckTip(hwnd)
     if !ModernButton.byHwnd.Has(hwnd)
         return
     if (ModernButton.pressedHwnd = hwnd) {

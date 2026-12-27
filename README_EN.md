@@ -54,9 +54,11 @@ Grab `D4keyHelp.exe` from [Releases](https://github.com/duzefu/D4keyHelp/release
 
 ## UI Overview
 
-The window is made up of three cards, with four profiles along the top. In the top-right corner you can switch between light/dark theme and switch the UI language (Chinese / English, Chinese by default). Both actions reload the script, so stop the macro first.
+Switch between four profiles at the top. **Skills** and **Health globe** are on the left, with **Actions** and **Tools** on the right. Check an action to enable it. The bottom bar shows the macro status, toggle key, and save and start controls. On smaller displays, use the scrollbars to reach the remaining controls.
 
-### 1. Skill Macro
+Use the top-right buttons to switch themes or change the language (Chinese by default, or English). Both actions reload the script, so stop the macro first.
+
+### 1. Skills
 
 Six rows: **Skill 1–4** + **LMB skill** + **RMB skill**. Each row has:
 
@@ -84,7 +86,7 @@ In Diablo IV, open **Options → Controls → Key Bindings** and uncheck **Combi
 - Select a mouse button or type a single key name such as `F` or `XButton1`. This key takes precedence over **Pause on click**. Repeating LMB clicks at the cursor and may move your character or click menus. For interaction alone, bind a dedicated interact key in both the game and the helper.
 - Each profile stores both bindings. Turning Split LMB off restores the previous LMB skill key. Turning it back on restores your split settings.
 
-### 2. Extra Settings
+### 2. Actions, Health globe, and Tools
 
 | Feature | Default key | Default interval | Description |
 | -------- | --- | -------- | ----------------------- |
@@ -144,7 +146,7 @@ Watches the skill icon to see whether the buff is still up, and only re-casts on
 
 ### Conditional potion (HP check)
 
-By default the potion key is just pressed on a timer. With **HP check** ticked, the macro reads the health globe and decides:
+Enable **Potion** under **Actions** to drink at a fixed interval. Then enable **HP check** under **Health globe** in the lower left to make drinking depend on the globe reading.
 
 1. It locates the orb center and the liquid level on its own, with no manual point picking
 2. The liquid level is converted into an HP percentage, matching how the globe reads in-game
