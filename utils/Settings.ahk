@@ -541,6 +541,7 @@ LoadSkillSettings(file, prefix := "") {
             delay := IniRead(file, section, keyPrefix . "Delay", 10)
             random := IniRead(file, section, keyPrefix . "Random", 1)
 
+            skillControls[A_Index].key.lastKey := key   ; 先同步"原值"，再回填显示（防止回填被当成修改）
             skillControls[A_Index].key.Value := key
             ChooseStrategy(skillControls[A_Index], strategy)
             skillControls[A_Index].interval.Value := interval
@@ -614,10 +615,12 @@ LoadUtilitySettings(file, prefix := "") {
         utilityControls.dodge.enable.Value := IniRead(file, section, "DodgeEnable", 0)
         utilityControls.dodge.interval.Value := IniRead(file, section, "DodgeInterval", 1000)
 
+        utilityControls.potion.key.lastKey := IniRead(file, section, "PotionKey", "q")   ; 先同步"原值"，再回填
         utilityControls.potion.key.Value := IniRead(file, section, "PotionKey", "q")
         utilityControls.potion.enable.Value := IniRead(file, section, "PotionEnable", 0)
         utilityControls.potion.interval.Value := IniRead(file, section, "PotionInterval", 15000)
 
+        utilityControls.forceMove.key.lastKey := IniRead(file, section, "ForceMoveKey", "``")
         utilityControls.forceMove.key.Value := IniRead(file, section, "ForceMoveKey", "``")
         utilityControls.forceMove.enable.Value := IniRead(file, section, "ForceMoveEnable", 0)
         utilityControls.forceMove.interval.Value := IniRead(file, section, "ForceMoveInterval", 50)

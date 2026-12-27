@@ -154,6 +154,14 @@ global LANG_TABLE := Map(
     "status.langStopFirst",         {zh: "请先停止宏再切换语言", en: "Stop the macro before switching languages"},
     "status.langFailed",            {zh: "切换语言失败: {1}", en: "Failed to switch language: {1}"},
 
+    ; ---------- 按键修改确认 ----------
+    "confirm.title",                {zh: "修改按键确认", en: "Confirm key change"},
+    "confirm.changeKey",            {zh: "{1} 的按键将从「{2}」改为「{3}」。`n`n如果只是误按，请点「否」，保持原来的按键。"
+                                   , en: "The hotkey for {1} will change from '{2}' to '{3}'.`n`nIf this was accidental, click No to keep the original key."},
+    "confirm.kept",                 {zh: "{1} 的按键已取消修改，保持原样", en: "{1} hotkey change was cancelled, kept as is"},
+    "main.toggleName",              {zh: "启停键", en: "Toggle key"},
+    "status.hotkeyChanged",         {zh: "{1} 的按键已改为: {2}", en: "{1} hotkey changed to: {2}"},
+
     ; ---------- 启停键 ----------
     "status.hotkeyInvalid",         {zh: "启停键无效，已保留: {1}", en: "Invalid toggle key, kept: {1}"},
     "status.hotkeyRegisterFailed",  {zh: "启停键注册失败: {1}", en: "Failed to register the toggle key: {1}"},

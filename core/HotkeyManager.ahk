@@ -200,20 +200,28 @@ ApplyStartStopHotkey(newHotkey, shouldSave := true) {
 }
 
 OnStartStopKeyboardChanged(ctrl, *) {
-    global hotkeyChangeInProgress
+    global hotkeyChangeInProgress, startStopHotkey
 
     if (hotkeyChangeInProgress)
         return
 
     newHotkey := NormalizeStartStopHotkey(ctrl.Value)
-    if (newHotkey != "")
-        ApplyStartStopHotkey(newHotkey)
-    else
+    if (newHotkey = "") {
         UpdateStartStopHotkeyUi()
+        return
+    }
+
+    ; 与技能按键框一样，先确认再改，避免误按改了启停键
+    if (!ConfirmHotkeyChange(L("main.toggleName")
+        , NormalizeStartStopHotkey(startStopHotkey), newHotkey)) {
+        UpdateStartStopHotkeyUi()
+        return
+    }
+    ApplyStartStopHotkey(newHotkey)
 }
 
 OnStartStopMouseChanged(ctrl, *) {
-    global hotkeyChangeInProgress
+    global hotkeyChangeInProgress, startStopHotkey
 
     if (hotkeyChangeInProgress)
         return
@@ -225,5 +233,66 @@ OnStartStopMouseChanged(ctrl, *) {
     }
 
     mouseHotkeys := ["", "MButton", "XButton1", "XButton2"]
+    if (!ConfirmHotkeyChange(L("main.toggleName")
+        , NormalizeStartStopHotkey(startStopHotkey), mouseHotkeys[value])) {
+        UpdateStartStopHotkeyUi()
+        return
+    }
     ApplyStartStopHotkey(mouseHotkeys[value])
+}
+
+; ---------- 按键框二次确认 ----------
+; 界面打开时第一个按键框会自动获得焦点，此后按下的键会直接写进技能按键并自动保存。
+; 玩家想按 F1 启停、按数字放技能时，很容易把技能键改掉，所以按键框的每次改动都先问一次。
+
+/**
+ * 给按键框（AddHotkey）加二次确认
+ * @param {GuiControl} ctrl - AddHotkey 控件
+ * @param {String} label - 用途名（如"技能一"），显示在确认框里
+ */
+GuardHotkeyCtrl(ctrl, label) {
+    ctrl.lastKey := ctrl.Value
+    ctrl.guardLabel := RegExReplace(label, "[:：]\s*$")
+    ctrl.OnEvent("Change", OnGuardedHotkeyChange)
+}
+
+/**
+ * 按键框内容变化：确认后才生效，选「否」恢复原值
+ */
+OnGuardedHotkeyChange(ctrl, *) {
+    global statusBar
+
+    newKey := ctrl.Value
+    oldKey := ctrl.lastKey
+    if (newKey = oldKey)
+        return
+
+    if (!ConfirmHotkeyChange(ctrl.guardLabel, oldKey, newKey)) {
+        ; 程序化赋值不会再触发 Change；即使触发，此时新旧值已相同，会直接返回
+        ctrl.Value := oldKey
+        if (statusBar != "")
+            statusBar.Text := L("confirm.kept", ctrl.guardLabel)
+        return
+    }
+
+    ctrl.lastKey := newKey
+    ScheduleAutoSave()
+    if (statusBar != "")
+        statusBar.Text := L("status.hotkeyChanged", ctrl.guardLabel
+            , newKey = "" ? L("common.none") : newKey)
+    DebugLog("按键已修改(已确认): " ctrl.guardLabel " " oldKey " -> [" newKey "]")
+}
+
+/**
+ * 询问是否真的改键
+ * @returns {Boolean} true=确认修改；false=取消（默认按钮是「否」）
+ */
+ConfirmHotkeyChange(label, oldKey, newKey) {
+    oldText := (oldKey = "") ? L("common.none") : oldKey
+    newText := (newKey = "") ? L("common.none") : newKey
+    try {
+        return (MsgBox(L("confirm.changeKey", label, oldText, newText)
+            , L("confirm.title"), "YesNo Default2 Icon!") = "Yes")
+    }
+    return false
 }

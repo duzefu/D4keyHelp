@@ -135,10 +135,11 @@ CreateExtraSettings() {
     ; 功能键控件自动保存事件
     dodgeEnable.OnEvent("Click", ScheduleAutoSave)
     dodgeIntervalEdit.OnEvent("Change", ScheduleAutoSave)
-    potionKey.OnEvent("Change", ScheduleAutoSave)
+    ; 喝药/强移按键框同样二次确认，避免误按改键
+    GuardHotkeyCtrl(potionKey, L("extra.potion"))
     potionEnable.OnEvent("Click", ScheduleAutoSave)
     potionIntervalEdit.OnEvent("Change", ScheduleAutoSave)
-    forceMoveKey.OnEvent("Change", ScheduleAutoSave)
+    GuardHotkeyCtrl(forceMoveKey, L("extra.forceMove"))
     forceMoveEnable.OnEvent("Click", ScheduleAutoSave)
     forceMoveIntervalEdit.OnEvent("Change", ScheduleAutoSave)
 

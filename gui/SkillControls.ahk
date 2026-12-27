@@ -56,8 +56,11 @@ CreateSkillRows() {
         }
 
         ; 存储到对应的控件集合
-        ; 注册按键变更的自动保存事件
-        keyCtrl.OnEvent("Change", ScheduleAutoSave)
+        ; 技能按键框要二次确认（界面打开时它会自带焦点，误按就会改键），见 GuardHotkeyCtrl
+        if (row <= 4)
+            GuardHotkeyCtrl(keyCtrl, skillLabels[row])
+        else
+            keyCtrl.OnEvent("Change", ScheduleAutoSave)
 
         if (row <= 4) {
             skillControls[row] := rowData

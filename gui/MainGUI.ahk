@@ -105,6 +105,9 @@ InitializeGUI() {
     ; 创建主GUI
     CreateMainGUI()
 
+    ; 确认框归属主窗口，避免弹到窗口后面（按键修改确认、重命名等）
+    myGui.Opt("+OwnDialogs")
+
     ; 底部状态条（用 Text 代替 StatusBar，以便跟随主题配色）
     footerOpt := " +0x200 Background" MUI_Hex(MUI_T.footer)
     myGui.SetFont("s9 norm c" MUI_Hex(MUI_T.muted), MUI_FontName)
@@ -118,6 +121,10 @@ InitializeGUI() {
 
     ; 显示GUI（此时下拉框值已正确设置，首次渲染即为正确状态）
     myGui.Show("w720 h794")
+
+    ; 默认焦点会落在第一个技能按键框上，那时随便按 F1/数字就会改键；
+    ; 把焦点放到策略下拉框（吃字符但不改任何设置）再开始操作
+    try skillControls[1].strategy.Focus()
 
     ; 强制重绘窗口，确保所有控件（尤其是Tab2内的DropDownList）正确显示
     WinRedraw(myGui.Hwnd)
