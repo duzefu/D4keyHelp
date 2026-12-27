@@ -12,13 +12,17 @@
 
 A **Diablo IV** keyboard/mouse macro tool with a GUI and customizable profiles. Built on AutoHotkey v2.0; all hotkeys only work while the Diablo IV window is active.
 
-**Demo video** (1 min 38 s, covers every feature and how to get started)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/main-en-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/main-en-light.png" />
+  <img alt="D4 Key Helper's two-column window with Split LMB, Auto repeat for interaction, and HP-based potions enabled in an example profile" src="docs/images/main-en-light.png" />
+</picture>
+
+Full-size screenshots · [Light theme](docs/images/main-en-light.png) · [Dark theme](docs/images/main-en-dark.png)
+
+**Demo video** (1 min 38 s). The video shows an earlier version. See the screenshot above for the current layout.
 
 https://github.com/user-attachments/assets/26f0ba7f-a3bc-4468-b734-fce76c4f680c
-
-| Light theme | Dark theme |
-| :---: | :---: |
-| ![mainPage](mainPage.png) | ![mainPage-dark](mainPage-dark.png) |
 
 ---
 
@@ -46,7 +50,7 @@ Grab `D4keyHelp.exe` from [Releases](https://github.com/duzefu/D4keyHelp/release
 
 ### Three steps to get going
 
-1. After launching, pick a **Mode** and an **Interval** for each skill under **Skill Macro**
+1. In the upper-left **Skills** panel, pick a **Mode** and an **Interval** for each skill.
 2. Switch back to the game and press **F1** to start (press it again to stop)
 3. Your settings are saved automatically and restored on the next launch
 

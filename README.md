@@ -12,13 +12,17 @@
 
 一个有图形界面、可自定义配置的**暗黑破坏神4**键鼠宏工具。基于 AutoHotkey v2.0，所有热键仅在暗黑4窗口激活时生效。
 
-**演示视频**（1 分 38 秒，介绍全部功能与上手方法）
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/main-zh-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/main-zh-light.png" />
+  <img alt="暗黑4助手双栏主界面，示例预设开启了拆分左键、交互自动连点和按血量喝药" src="docs/images/main-zh-light.png" />
+</picture>
+
+查看原图 · [浅色模式](docs/images/main-zh-light.png) · [深色模式](docs/images/main-zh-dark.png)
+
+**演示视频**（1 分 38 秒，使用旧版界面。新版控件位置见上图。）
 
 https://github.com/user-attachments/assets/26f0ba7f-a3bc-4468-b734-fce76c4f680c
-
-| 浅色模式 | 深色模式 |
-| :---: | :---: |
-| ![mainPage](mainPage.png) | ![mainPage-dark](mainPage-dark.png) |
 
 ---
 
@@ -46,7 +50,7 @@ https://github.com/user-attachments/assets/26f0ba7f-a3bc-4468-b734-fce76c4f680c
 
 ### 三步上手
 
-1. 启动后在 **按键宏设置** 里给技能选好「策略」和「执行间隔」
+1. 启动后在左上角的 **技能设置** 里给技能选好「策略」和「执行间隔」
 2. 切回游戏，按 **F1** 开始（再按一次停止）
 3. 设置会自动保存，下次启动自动恢复
 
