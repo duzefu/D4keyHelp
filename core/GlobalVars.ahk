@@ -17,6 +17,10 @@ global skillControls := Map()
 global skillBuffControls := Map()
 global mouseControls := {}
 global utilityControls := {}
+global splitControls := {}       ; 左键拆分控件与另一种模式的技能键
+global interactKey := ""         ; 仅在开启拆分并启动宏后监听
+global interacting := false      ; 玩家正在按住交互键
+global macroShiftDown := false   ; 只跟踪脚本按下的 Shift
 
 ; 功能状态变量
 global shiftEnabled := false

@@ -14,6 +14,7 @@
 #Include "..\core\TimerManager.ahk"
 #Include "..\core\MacroControl.ahk"
 #Include "..\core\HotkeyManager.ahk"
+#Include "..\core\Interaction.ahk"
 #Include "..\gui\ModernUI.ahk"
 #Include "..\gui\MainGUI.ahk"
 #Include "..\gui\SkillControls.ahk"
@@ -181,6 +182,198 @@ try {
         Append "热键防抖失败: " got
 } catch as err {
     Append "热键防抖异常: " err.Message " @" err.File ":" err.Line
+}
+
+; 用原生控件的实际字体测量单行文字，防止英文标签换行后被固定高度裁掉。
+CheckLabelFits(ctrl, text) {
+    dc := DllCall("GetDC", "Ptr", ctrl.Hwnd, "Ptr")
+    font := SendMessage(0x31, 0, 0, ctrl)  ; WM_GETFONT
+    oldFont := DllCall("gdi32\SelectObject", "Ptr", dc, "Ptr", font, "Ptr")
+    try {
+        rect := Buffer(16, 0)
+        DllCall("DrawTextW", "Ptr", dc, "Str", text, "Int", -1, "Ptr", rect, "UInt", 0xC20)
+        MUI_GetClientSize(ctrl.Hwnd, &width, &height)
+        if (ctrl.Type = "CheckBox")
+            width -= Round(17 * A_ScreenDPI / 96)  ; 勾选框及文字间距
+        else if (ctrl.Type = "DropDownList" || ctrl.Type = "ComboBox")
+            width -= Round(22 * A_ScreenDPI / 96)  ; 下拉箭头及内边距
+        if (NumGet(rect, 8, "Int") > width || NumGet(rect, 12, "Int") > height)
+            throw Error("单行文字超出控件 " text " (" width "x" height ")")
+    } finally {
+        DllCall("gdi32\SelectObject", "Ptr", dc, "Ptr", oldFont)
+        DllCall("ReleaseDC", "Ptr", ctrl.Hwnd, "Ptr", dc)
+    }
+}
+
+CheckSplitLayout() {
+    for name in ["key", "mode", "delay"] {
+        reference := name = "mode" ? "strategy" : name
+        mouseControls.left.%reference%.GetPos(&left, , &width)
+        splitControls.%name%.GetPos(&x, , &w)
+        if (x != left || w != width)
+            throw Error("交互行与技能列未对齐 " name)
+    }
+    ; 两种语言共用控件和字体，一次冒烟同时检查中英文长度。
+    translations := Map()
+    for name, item in LANG_TABLE {
+        translations[item.%appLang%] := item
+        if (SubStr(name, 1, 6) = "state.") {
+            for lang in ["zh", "en"]
+                CheckLabelFits(statusText, Lang_Get("main.status.prefix", lang) item.%lang%)
+        }
+    }
+    for ctrl in myGui {
+        if (!ctrl.Visible || (ctrl.Type != "Text" && ctrl.Type != "CheckBox") || ctrl.Text = "" || ctrl = statusBar)
+            continue
+        CheckLabelFits(ctrl, ctrl.Text)
+        if translations.Has(ctrl.Text) {
+            item := translations[ctrl.Text]
+            CheckLabelFits(ctrl, appLang = "zh" ? item.en : item.zh)
+        }
+    }
+    for lang in ["zh", "en"] {
+        for name in ["split.manual", "split.pause", "split.repeat"]
+            CheckLabelFits(splitControls.mode, Lang_Get(name, lang))
+        for name in ["mouseKey.lbutton", "mouseKey.rbutton"]
+            CheckLabelFits(splitControls.key, Lang_Get(name, lang))
+    }
+}
+
+TestSplitInteraction() {
+    global isRunning, isPaused, previouslyPaused, interacting, temporaryPaused
+    file := A_ScriptDir "\split-" A_TickCount ".ini"
+    original := A_ScriptDir "\settings.ini"
+    prefix := GetPresetPrefix()
+    SaveSettings()
+    try {
+        IniWrite("XButton1", file, "Preset2_Mouse", "LeftClickKey")
+        LoadMouseSettings(file, "Preset2_")
+        if (splitControls.enable.Value || splitControls.key.Visible || GetMouseSlotKey(mouseControls.left.key) != "XButton1")
+            throw Error("旧配置的左键绑定未保留")
+        splitControls.enable.Value := 1
+        ToggleSplit()
+        if (GetMouseSlotKey(mouseControls.left.key) != "XButton1" || !splitControls.key.Visible || splitControls.delay.Visible)
+            throw Error("首次拆分改写了自定义键，或交互行显示不正确")
+        SetMouseSlotKey(mouseControls.left.key, "5")
+        splitControls.mode.Choose(2)
+        splitControls.delay.Value := 725
+        UpdateSplitTiming()
+        CheckSplitLayout()
+        Append "交互列对齐与单行文字宽高正常 (" appLang ")"
+        SaveMouseSettings(file, "Preset1_")
+        LoadMouseSettings(file, "Preset2_")
+        if (splitControls.mode.Value != 1 || splitControls.delay.Value != 500 || splitControls.enable.Value)
+            throw Error("拆分设置串到了旧预设")
+        LoadMouseSettings(file, "Preset1_")
+        if (!splitControls.delay.Visible || splitControls.delay.Value != 725 || splitControls.mode.Value != 2)
+            throw Error("暂停策略或延迟未恢复")
+        splitControls.mode.Choose(INTERACT_REPEAT)
+        UpdateSplitTiming()
+        if (!splitControls.interval.Visible || splitControls.delay.Visible || splitControls.delayLabel.Visible
+            || splitControls.interval.Value != 300)
+            throw Error("自动连点未正确显示独立间隔")
+        splitControls.interval.GetPos(&x, , &w)
+        mouseControls.left.interval.GetPos(&left, , &width)
+        if (x != left || w != width)
+            throw Error("交互连点间隔与技能列未对齐")
+        if (InteractionInterval(0) != 20 || InteractionInterval(70000) != 60000 || InteractionInterval("") != 300)
+            throw Error("交互连点间隔边界处理不正确")
+        splitControls.interval.Value := 175
+        SetMouseSlotKey(splitControls.key, "F")
+        SaveMouseSettings(file, "Preset3_")
+        LoadMouseSettings(file, "Preset2_")
+        if (splitControls.interval.Value != 300 || splitControls.interval.Visible || splitControls.mode.Value != INTERACT_MANUAL)
+            throw Error("旧预设误启用连点或沿用其他预设间隔")
+        LoadMouseSettings(file, "Preset3_")
+        if (splitControls.mode.Value != INTERACT_REPEAT || !splitControls.interval.Visible
+            || splitControls.interval.Value != 175 || splitControls.delay.Value != 725 || GetMouseSlotKey(splitControls.key) != "F")
+            throw Error("自动连点与暂停延迟未分别保存")
+        splitControls.key.Text := "invalid-key"
+        if (SplitBindingError() = "")
+            throw Error("无效输入可以直接启动连点")
+        SaveMouseSettings(file, "Preset4_")
+        if (IniRead(file, "Preset4_Mouse", "InteractMode") != INTERACT_MANUAL)
+            throw Error("无效输入被保存为自动连点")
+        CommitInteractionKey(splitControls.key)
+        if (splitControls.mode.Value != INTERACT_MANUAL || splitControls.interval.Visible)
+            throw Error("无效交互键回退后没有取消连点")
+        IniWrite("invalid-key", file, "Preset3_Mouse", "InteractKey")
+        LoadMouseSettings(file, "Preset3_")
+        if (splitControls.mode.Value != INTERACT_MANUAL)
+            throw Error("交互键损坏时仍启动了自动连点")
+        LoadMouseSettings(file, "Preset1_")
+        Append "交互自动连点、间隔与预设隔离正常"
+        splitControls.enable.Value := 0
+        ToggleSplit()
+        if (GetMouseSlotKey(mouseControls.left.key) != "XButton1")
+            throw Error("关闭拆分未恢复原键")
+        splitControls.enable.Value := 1
+        ToggleSplit()
+        if (GetMouseSlotKey(mouseControls.left.key) != "5")
+            throw Error("重新拆分未恢复基础技能键")
+        for key in ["5", "Tab", "F3", startStopHotkey, "1", "RButton", "Shift", "WheelUp"] {
+            SetMouseSlotKey(splitControls.key, key)
+            if (SplitBindingError() = "")
+                throw Error("未拦截冲突键 " key)
+        }
+        for key in ["LButton", "F", "XButton2"] {
+            SetMouseSlotKey(splitControls.key, key)
+            if (!PrepareInteraction() || interactKey != key)
+                throw Error(key " 注册不正确 " statusBar.Text)
+            DisableInteraction()
+        }
+        SetMouseSlotKey(splitControls.key, "LButton")
+        splitControls.mode.Choose(1)
+        if WinActive("ahk_class Diablo IV Main Window Class")
+            throw Error("测试时请勿激活游戏窗口")
+        ToggleMacro()
+        if (!isRunning || splitControls.key.Enabled || interactKey != "LButton")
+            throw Error("启动时未锁定拆分绑定 " statusBar.Text)
+        ; 不启动战斗定时器，只模拟物理按下、松开和中断。
+        isPaused := false
+        BeginInteraction()
+        if (!interacting || temporaryPaused)
+            throw Error("手动交互错误暂停了战斗")
+        EndInteraction()
+        splitControls.mode.Choose(2)
+        BeginInteraction()
+        if (!interacting || !temporaryPaused || isPaused)
+            throw Error("交互按下未立即临停")
+        EndInteraction()
+        BeginInteraction()
+        ResumeAfterClickPause()
+        if !temporaryPaused
+            throw Error("再次按下时旧的恢复回调仍生效")
+        ToggleTabPause()
+        EndInteraction()
+        ResumeAfterClickPause()
+        if (!isPaused || temporaryPaused || interacting)
+            throw Error("交互松开覆盖了 Tab 暂停")
+        isPaused := false
+        BeginInteraction()
+        EndInteraction()
+        OnWindowChange(false)
+        ResumeAfterClickPause()
+        if (!isPaused || previouslyPaused || interacting || temporaryPaused)
+            throw Error("失焦后错误恢复")
+        ToggleMacro()
+        ResumeAfterClickPause()
+        if (isRunning || interactKey != "" || !splitControls.key.Enabled || temporaryPaused)
+            throw Error("停止后交互状态未清空")
+    } finally {
+        if isRunning
+            ToggleMacro()
+        DisableInteraction()
+        LoadMouseSettings(original, prefix)
+        if FileExist(file)
+            FileDelete(file)
+    }
+}
+try {
+    TestSplitInteraction()
+    Append "左键拆分、预设、冲突与交互暂停正常"
+} catch as err {
+    Append "左键拆分失败: " err.Message " @" err.File ":" err.Line
 }
 
 SetTimer(Quit, -1500)

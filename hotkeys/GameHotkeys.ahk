@@ -17,13 +17,15 @@
         ToggleTabPause()
 }
 
-; 添加鼠标钩子监听
-LButton::
-RButton::{
+; 交互键由独立热键处理，避免再次转发或触发点击暂停。
+#HotIf WinActive("ahk_class Diablo IV Main Window Class") && interactKey != "LButton"
+LButton::ForwardMouseClick("LButton")
+#HotIf WinActive("ahk_class Diablo IV Main Window Class") && interactKey != "RButton"
+RButton::ForwardMouseClick("RButton")
+#HotIf
+
+ForwardMouseClick(key) {
     global isRunning, isPaused, pauseOnClickEnabled, temporaryPaused, pauseOnClick
-    
-    ; 获取当前按键
-    key := A_ThisHotkey = "LButton" ? "LButton" : "RButton"
     
     ; 发送原始鼠标按下事件（允许长按）
     Send "{" key " down}"
@@ -35,7 +37,8 @@ RButton::{
     Send "{" key " up}"
 
     ; 检查是否需要暂停宏
-    if (isRunning && !isPaused && pauseOnClickEnabled) {
+    if (isRunning && !isPaused && pauseOnClickEnabled && !interacting
+        && WinActive("ahk_class Diablo IV Main Window Class")) {
         ; 暂停宏
         StopAllTimers()
         temporaryPaused := true
@@ -44,7 +47,7 @@ RButton::{
         
         ; 设置恢复定时器
         pauseInterval := ToInt(pauseOnClick.interval.Value)
-        SetTimer(ResumeAfterClickPause, pauseInterval)
+        SetTimer(ResumeAfterClickPause, -Max(1, pauseInterval))
     }
 }
 

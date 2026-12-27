@@ -3,8 +3,17 @@
  * 启动所有定时器
  */
 StartAllTimers() {
+    if (!isRunning || isPaused || temporaryPaused || isAutoTransmuting)
+        return false
     ; 先停止所有定时器，确保清理
     StopAllTimers()
+
+    ; 启动、关地图或切回前台时，交互键可能已按住。
+    if (interactKey != "" && GetKeyState(interactKey, "P")) {
+        BeginInteraction()
+        if temporaryPaused
+            return false
+    }
 
     ; 启动技能定时器
     StartSkillTimers()
@@ -19,6 +28,7 @@ StartAllTimers() {
     StartCompassTimer()
 
     DebugLog("所有定时器已启动")
+    return true
 }
 
 /**
@@ -72,6 +82,8 @@ StartUtilityTimers() {
     ; 鼠标控件使用策略模式
     StartStrategyTimer("leftClick", mouseControls.left, PressLeftClick)
     StartStrategyTimer("rightClick", mouseControls.right, PressRightClick)
+    if (interactKey != "" && splitControls.mode.Value = INTERACT_REPEAT)
+        SetTimer(RepeatInteraction, InteractionInterval(splitControls.interval.Value))
     ; 功能键控件使用启用模式
     StartSingleTimer("dodge", utilityControls.dodge, PressDodge)
     StartSingleTimer("potion", utilityControls.potion, PressPotion)
@@ -174,6 +186,7 @@ StopAllTimers() {
     ; 停止所有其他定时器
     SetTimer PressLeftClick, 0
     SetTimer PressRightClick, 0
+    SetTimer RepeatInteraction, 0
     SetTimer PressDodge, 0
     SetTimer PressPotion, 0
     SetTimer PressForceMove, 0

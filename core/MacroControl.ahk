@@ -6,11 +6,19 @@ ToggleMacro(*) {
     global isRunning, isPaused, previouslyPaused, mouseAutoMoveEnabled, mouseAutoMove
     global compassEnabled, compassControl
 
+    global temporaryPaused
+    if (!isRunning && !PrepareInteraction())
+        return
+    if isRunning
+        DisableInteraction()
+    temporaryPaused := false
+
     ; 确保完全停止所有定时器
     StopAllTimers()
 
     ; 切换运行状态
     isRunning := !isRunning
+    LockSplitBindings(isRunning)
 
     if isRunning {
         ; 重置暂停状态
@@ -34,8 +42,8 @@ ToggleMacro(*) {
                 CompassClick()
             }
 
-            StartAllTimers()
-            UpdateStatus("running", L("bar.macroStarted"))
+            if StartAllTimers()
+                UpdateStatus("running", L("bar.macroStarted"))
         } else {
             isPaused := true
             UpdateStatus("pausedWindow", L("bar.windowInactive"))
@@ -59,19 +67,19 @@ ToggleMacro(*) {
  * 宏未运行时不处理；同时清掉"鼠标点击临时暂停"，避免两种暂停状态叠在一起
  */
 ToggleTabPause() {
-    global isRunning, isPaused, temporaryPaused
+    global isRunning, isPaused, temporaryPaused, interacting
 
     if !isRunning
         return
 
     isPaused := !isPaused
     temporaryPaused := false
+    interacting := false
 
     if isPaused {
         StopAllTimers()
         UpdateStatus("paused", L("bar.macroPaused"))
-    } else {
-        StartAllTimers()
+    } else if StartAllTimers() {
         UpdateStatus("running", L("bar.macroResumed"))
     }
     DebugLog("Tab 切换暂停: " . (isPaused ? "暂停" : "继续"))
@@ -83,6 +91,8 @@ ToggleTabPause() {
 ToggleShift(*) {
     global shiftEnabled
     shiftEnabled := !shiftEnabled
+    if !shiftEnabled
+        ReleaseMacroShift()
     DebugLog("Shift键状态: " . (shiftEnabled ? "启用" : "禁用"))
 }
 
@@ -98,7 +108,7 @@ ToggleShift(*) {
 ApplyTimerToggle(stateKey, control, timerFunc, enabled, label) {
     global isRunning, isPaused, timerStates
 
-    if (!isRunning || isPaused)
+    if (!isRunning || isPaused || temporaryPaused)
         return
 
     if (enabled) {
@@ -151,11 +161,15 @@ ResumeAfterClickPause() {
     ; 停止恢复定时器
     SetTimer(ResumeAfterClickPause, 0)
 
-    ; 如果宏仍在运行中且是临时暂停状态，则恢复宏
-    if (isRunning && temporaryPaused) {
-        ; 恢复宏运行
-        StartAllTimers()
-        temporaryPaused := false
+    if (!isRunning || isPaused || !temporaryPaused || (interacting && splitControls.mode.Value = INTERACT_PAUSE))
+        return
+    if !WinActive("ahk_class Diablo IV Main Window Class") {
+        ; 失焦由 CheckWindow 统一处理，避免重复覆盖此前的手动暂停状态。
+        SetTimer(ResumeAfterClickPause, -100)
+        return
+    }
+    temporaryPaused := false
+    if StartAllTimers() {
         UpdateStatus("running", L("bar.clickResumed"))
         DebugLog("宏已从鼠标点击暂停中恢复")
     }

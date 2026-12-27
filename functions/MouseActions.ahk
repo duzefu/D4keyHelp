@@ -13,13 +13,9 @@ InterruptibleSleep(duration) {
     elapsed := 0
 
     while (elapsed < duration) {
-        ; 检查宏是否已停止
-        if (!isRunning) {
-            DebugLog("罗盘功能：检测到宏已停止，中断执行")
-            ; 清理罗盘暂停状态
-            compassPaused := false
+        ; 按下交互键后终止本轮罗盘，交给 CompassClick 的 finally 恢复或保持暂停。
+        if (!isRunning || isPaused || temporaryPaused || interacting || !compassPaused)
             return false
-        }
 
         ; 计算本次sleep的时间
         sleepTime := Min(checkInterval, duration - elapsed)
@@ -27,7 +23,7 @@ InterruptibleSleep(duration) {
         elapsed += sleepTime
     }
 
-    return true
+    return isRunning && !isPaused && !temporaryPaused && !interacting && compassPaused
 }
 
 ; ---------- 左右键技能行的按键 ----------
@@ -150,7 +146,7 @@ PressMouseSlot(slot) {
     global mouseHoldStates
 
     control := mouseControls.%slot%
-    if (!isRunning || isPaused || control.strategy.Value <= 1)
+    if (!isRunning || isPaused || temporaryPaused || control.strategy.Value <= 1)
         return
 
     key := GetMouseSlotKey(control.key)
@@ -164,10 +160,10 @@ PressMouseSlot(slot) {
         DebugLog(slot "键技能按下(维持BUFF模式): " key, 2)
     } else if (mouseMode = SKILL_MODE_HOLD) {
         if (mouseHoldStates[slot] = "") {
-            if (shiftEnabled)
-                Send "{Shift down}"
+            if shiftEnabled
+                PressMacroShift()
 
-            Send "{" key " down}"
+            Send (macroShiftDown ? "{Blind}" : "") "{" key " down}"
             ; 记下按住的是哪个键，释放时按它松开（期间改了按键也不会卡键）
             mouseHoldStates[slot] := key
             DebugLog(slot "键技能按住: " key, 2)
@@ -193,7 +189,7 @@ ResetMouseButtonStates() {
         }
     }
 
-    Send "{Shift up}"
+    ReleaseMacroShift()
 }
 
 /**
@@ -202,7 +198,7 @@ ResetMouseButtonStates() {
 MoveMouseToNextPoint() {
     global mouseAutoMoveCurrentPoint, isRunning, isPaused, mouseAutoMoveEnabled
 
-    if (!isRunning || isPaused || !mouseAutoMoveEnabled)
+    if (!isRunning || isPaused || temporaryPaused || interacting || !mouseAutoMoveEnabled)
         return
 
     try {
@@ -239,7 +235,8 @@ MoveMouseToNextPoint() {
 CompassClick() {
     global isRunning, isPaused, compassEnabled, compassPaused
 
-    if (!isRunning || !compassEnabled)
+    if (!isRunning || isPaused || temporaryPaused || interacting || !compassEnabled
+        || (interactKey != "" && GetKeyState(interactKey, "P")))
         return
 
     ; 允许此函数被热键中断
@@ -286,27 +283,13 @@ CompassClick() {
         if (!InterruptibleSleep(2000))
             return
 
-        ; 7. 恢复所有宏运行（期间按 Tab 暂停了就保持暂停）
-        if (isRunning && !isPaused && compassPaused) {
-            StartAllTimers()
-            compassPaused := false
-            DebugLog("罗盘功能：已恢复所有宏")
-        }
-
         DebugLog("罗盘功能执行完成")
     } catch as err {
         DebugLog("罗盘功能执行失败: " err.Message)
     } finally {
-        ; 确保清理compassPaused状态
-        ; 如果宏仍在运行且处于罗盘暂停状态，则恢复
-        if (isRunning && !isPaused && compassPaused) {
-            StartAllTimers()
-            compassPaused := false
-            DebugLog("罗盘功能：finally块恢复宏运行")
-        } else if (compassPaused) {
-            ; 如果宏已停止但compassPaused还是true，清理状态
-            compassPaused := false
-            DebugLog("罗盘功能：finally块清理compassPaused状态")
-        }
+        compassPaused := false
+        ; 手动交互可继续施法，临停、Tab 或失焦则由各自的恢复路径接管。
+        if StartAllTimers()
+            DebugLog("罗盘功能：已恢复所有宏")
     }
 }

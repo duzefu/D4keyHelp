@@ -3,15 +3,20 @@
  * 统一的按键发送函数
  * @param {String} key - 要发送的按键
  */
-SendKey(key) {
-    global shiftEnabled
-
-    if (shiftEnabled) {
-        Send "{Shift down}"
-        Sleep 10
-        Send "{" key "}"
-        Sleep 10
-        Send "{Shift up}"
+SendKey(key, moving := false) {
+    if (!isRunning || isPaused || temporaryPaused || (moving && interacting))
+        return
+    if (shiftEnabled && !interacting) {
+        PressMacroShift()
+        try {
+            Sleep 10
+            if (isRunning && !isPaused && !temporaryPaused && !(moving && interacting))
+                Send "{Blind}{" key "}"
+            Sleep 10
+        } finally {
+            if !MouseSkillHeld()
+                ReleaseMacroShift()
+        }
     } else {
         Send "{" key "}"
     }
@@ -67,10 +72,10 @@ PressPotion() {
 PressForceMove() {
     global isRunning, isPaused, utilityControls
 
-    if (isRunning && !isPaused && utilityControls.forceMove.enable.Value = 1) {
+    if (isRunning && !isPaused && !temporaryPaused && !interacting && utilityControls.forceMove.enable.Value = 1) {
         key := utilityControls.forceMove.key.Value
         if (key != "") {
-            SendKey(key)
+            SendKey(key, true)
             DebugLog("按下强制移动键: " key, 2)
         }
     }
@@ -474,7 +479,8 @@ AutoTransmute(*) {
         return
     }
 
-    shouldResume := isRunning && !isPaused
+    ; 临停期间战斗定时器已经停止，保留交互松开安排的恢复回调。
+    pauseCombat := isRunning && !isPaused && !temporaryPaused
     isAutoTransmuting := true
     processedCount := 0
     totalCount := 0
@@ -484,7 +490,7 @@ AutoTransmute(*) {
         CoordMode "Mouse", "Screen"
         CoordMode "Pixel", "Screen"
 
-        if shouldResume {
+        if pauseCombat {
             StopAllTimers()
             DebugLog("自动嬗变：已暂停宏定时器")
         }
@@ -541,10 +547,8 @@ AutoTransmute(*) {
     } finally {
         isAutoTransmuting := false
         ; 嬗变期间按 Tab 暂停了的话保持暂停，不要擅自恢复定时器
-        if shouldResume && isRunning && !isPaused {
-            StartAllTimers()
+        if StartAllTimers()
             DebugLog("自动嬗变：已恢复宏定时器")
-        }
     }
 }
 
@@ -581,7 +585,7 @@ ReleaseAllKeys() {
     global skillControls
 
     ; 释放修饰键
-    Send "{Shift up}"
+    ReleaseMacroShift()
     Send "{Ctrl up}"
     Send "{Alt up}"
 
@@ -596,8 +600,10 @@ ReleaseAllKeys() {
 
     ; 释放鼠标按键
     SetMouseDelay -1
-    Click "up left"
-    Click "up right"
+    if !GetKeyState("LButton", "P")
+        Click "up left"
+    if !GetKeyState("RButton", "P")
+        Click "up right"
 
     ; 重置所有按住模式的按键状态
     ResetAllHoldKeyStates()

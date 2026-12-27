@@ -16,6 +16,11 @@ CheckWindow() {
             lastHookRefresh := A_TickCount
     }
 
+    ; 松开事件可能发生在切窗期间，不能一直保持交互状态。
+    if (currentState && interacting && interactKey != ""
+        && !GetKeyState(interactKey, "P") && !GetKeyState(interactKey))
+        EndInteraction()
+
     ; 游戏在前台时每 30 秒重装一次钩子（见 RefreshInputHooks 的说明）
     if (currentState && A_TickCount - lastHookRefresh > 30000) {
         if RefreshInputHooks("定期")
@@ -34,6 +39,8 @@ CheckWindow() {
  * @returns {Boolean} 是否完成了重装
  */
 RefreshInputHooks(reason) {
+    if interacting
+        return false
     for key in ["LButton", "RButton", "Tab", "Shift", "Ctrl", "Alt"] {
         if GetKeyState(key)
             return false
@@ -56,10 +63,12 @@ RefreshInputHooks(reason) {
  * @param {Boolean} isActive - 暗黑4窗口是否激活
  */
 OnWindowChange(isActive) {
-    global isRunning, isPaused, previouslyPaused, statusText, statusBar
+    global isRunning, isPaused, previouslyPaused, interacting, temporaryPaused
 
     if (!isActive) {  ; 窗口失去焦点
         if (isRunning) {
+            interacting := false
+            temporaryPaused := false
             previouslyPaused := isPaused
             if (!isPaused) {
                 StopAllTimers()
@@ -68,9 +77,9 @@ OnWindowChange(isActive) {
             }
         }
     } else if (isRunning && isPaused && !previouslyPaused) {  ; 窗口获得焦点且之前不是手动暂停
-        StartAllTimers()
         isPaused := false
-        UpdateStatus("running", L("bar.windowActive"))
+        if StartAllTimers()
+            UpdateStatus("running", L("bar.windowActive"))
     }
 }
 

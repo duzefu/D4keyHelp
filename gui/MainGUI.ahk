@@ -28,10 +28,10 @@ CreateMainGUI() {
     presetTab.OnEvent("ContextMenu", OnPresetTabRightClick)
 
     myGui.SetFont("s9 " faint, MUI_FontName)
-    myGui.AddText("x408 y24 w144 h20 Right", L("main.renameHint"))
+    myGui.AddText("x407 y24 w133 h20 Right", L("main.renameHint"))
 
     ; 主题切换（按钮上显示点击后会切到的主题）
-    themeButton := ModernButton(myGui, 556, 16, 78, 32
+    themeButton := ModernButton(myGui, 548, 16, 86, 32
         , MUI_Theme = "dark" ? L("main.theme.toLight") : L("main.theme.toDark")
         , "secondary", {bg: MUI_T.window, fontSize: 9, radius: 8})
     themeButton.OnEvent("Click", ToggleTheme)
@@ -50,11 +50,8 @@ CreateMainGUI() {
 
     ; 列标题
     myGui.SetFont("s9 bold " muted, MUI_FontName)
-    myGui.AddText("x130 y108 w75 center " MUI_CardBg, L("main.col.hotkey"))
-    myGui.AddText("x215 y108 w95 center " MUI_CardBg, L("main.col.strategy"))
-    myGui.AddText("x320 y108 w125 center " MUI_CardBg, L("main.col.interval"))
-    myGui.AddText("x450 y108 w100 center " MUI_CardBg, L("main.col.delay"))
-    myGui.AddText("x555 y108 w70 center " MUI_CardBg, L("main.col.random"))
+    for name, pos in skillColumns.OwnProps()
+        myGui.AddText(pos " y108 Center" MUI_CardBg, L("main.col." name))
 
     ; 创建技能行
     myGui.SetFont("s10 norm " text, MUI_FontName)
@@ -70,13 +67,13 @@ CreateMainGUI() {
     ; ========== 底部控制卡片 ==========
     MUI_AddCard(myGui, 12, 672, 696, 60)
     myGui.SetFont("s11 bold", MUI_FontName)
-    statusText := myGui.AddText("x32 y690 w180 h26 " MUI_CardBg, L("main.status.prefix") L("state.idle"))
+    statusText := myGui.AddText("x28 y690 w180 h26 -Wrap" MUI_CardBg, L("main.status.prefix") L("state.idle"))
     statusText.SetFont(muted)  ; 初始未运行=灰
 
     myGui.SetFont("s9 norm " text, MUI_FontName)
-    myGui.AddText("x212 y693 w50 h22 right " MUI_CardBg, L("main.toggle.label"))
-    startStopHotkeyCtrl := myGui.AddHotkey("x266 y688 w70", "F1")
-    startStopMouseCtrl := myGui.AddDropDownList("x342 y688 w80 Choose1"
+    myGui.AddText("x208 y693 w50 h22 Right" MUI_CardBg, L("main.toggle.label"))
+    startStopHotkeyCtrl := myGui.AddHotkey("x264 y688 w63", "F1")
+    startStopMouseCtrl := myGui.AddDropDownList("x333 y688 w89 Choose1"
         , [L("main.toggle.keyboard"), L("main.toggle.middle"), L("main.toggle.side1"), L("main.toggle.side2")])
 
     startStopButton := ModernButton(myGui, 434, 682, 160, 40, L("main.start") "  (F1)", "primary", {fontSize: 11, radius: 10})

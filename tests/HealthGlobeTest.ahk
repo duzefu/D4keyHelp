@@ -14,6 +14,7 @@
 #Include "..\core\TimerManager.ahk"
 #Include "..\core\MacroControl.ahk"
 #Include "..\core\HotkeyManager.ahk"
+#Include "..\core\Interaction.ahk"
 #Include "..\gui\ModernUI.ahk"
 #Include "..\gui\MainGUI.ahk"
 #Include "..\gui\SkillControls.ahk"

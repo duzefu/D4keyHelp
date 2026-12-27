@@ -33,7 +33,7 @@ global LANG_TABLE := Map(
     "main.col.interval",            {zh: "执行间隔 (ms)", en: "Interval (ms)"},
     "main.col.delay",               {zh: "延迟 (ms)", en: "Delay (ms)"},
     "main.col.random",              {zh: "延迟随机", en: "Random"},
-    "main.status.prefix",           {zh: "● 状态: ", en: "● Status: "},
+    "main.status.prefix",           {zh: "● 状态: ", en: "● "},
     "main.toggle.label",            {zh: "启停：", en: "Toggle:"},
     "main.toggle.keyboard",         {zh: "键盘", en: "Keyboard"},
     "main.toggle.middle",           {zh: "中键", en: "Middle"},
@@ -59,6 +59,24 @@ global LANG_TABLE := Map(
                                    , en: "Pick LMB/RMB from the list, or type a key name (e.g. 5, F, XButton1)"},
     "mouseKey.invalid",             {zh: "「{1}」不是有效的按键名，已恢复为 {2}"
                                    , en: "`"{1}`" is not a valid key name, reverted to {2}"},
+
+    ; ---------- 左键拆分 ----------
+    "split.enable",                 {zh: "拆分左键", en: "Split LMB"},
+    "split.basic",                  {zh: "基础技能：", en: "Basic skill:"},
+    "split.interact",               {zh: "交互按键：", en: "Interact:"},
+    "split.manual",                 {zh: "手动交互", en: "Keep casting"},
+    "split.pause",                  {zh: "交互时暂停", en: "Pause macro"},
+    "split.repeat",                 {zh: "自动连点", en: "Auto repeat"},
+    "split.repeatDisabled",         {zh: "交互键无效，已恢复原键并切回手动交互。", en: "Invalid interact key. Restored the previous key and turned off auto repeat."},
+    "split.delay",                  {zh: "松开后恢复 (ms)", en: "Resume (ms)"},
+    "split.paused",                 {zh: "交互中，松开后延迟恢复", en: "Interacting. The macro will resume after release."},
+    "split.conflict",               {zh: "无法启动，{1} 与其他绑定冲突，请更换基础技能键或交互键。"
+                                   , en: "Cannot start. {1} is already bound. Change the basic skill or interact key."},
+    "split.invalid",                {zh: "无法启动，请为交互和基础技能选择可按住的单键（如鼠标左键、5、F）。"
+                                   , en: "Cannot start. Use a single holdable key for each binding (e.g. LMB, 5, F)."},
+    "split.registerFailed",         {zh: "交互键 {1} 注册失败，请换一个键。", en: "Could not register {1}. Choose a different interact key."},
+    "split.help",                   {zh: "在暗黑4的「选项 → 控制 → 按键绑定」中取消合并移动、交互和基础技能。`n`n例如，将「移动和交互」设为鼠标左键，基础技能设为 5，然后在助手里填入相同的两个键。助手不会修改游戏设置。`n`n手动交互：按住时继续释放技能，暂停强移、鼠标自动移动和宏的 Shift。`n交互时暂停：按下立即暂停，松开后按设定的毫秒数恢复。`n自动连点：按执行间隔重复发送交互键，默认 300 ms。手动按住交互键或 Shift 时暂停连点。`n`n左键连点会点击光标所在位置，可能触发移动或操作菜单。只想交互时可在游戏里单独绑定 F。`n`n交互键优先于「鼠标点击时暂停宏」。停止宏后可修改绑定。"
+                                   , en: "In Diablo IV, open Options → Controls → Key Bindings and uncheck Combine Move / Interact / Basic Skill Slot.`n`nFor example, bind Move & Interact to LMB and Basic Skill to 5. Enter the same two keys here. The helper does not change game settings.`n`nKeep casting: skills continue while you interact. Force move, auto mouse movement and the macro’s Shift are suspended.`nPause macro: pause on press and resume after the release delay.`nAuto repeat: send the interact key at the selected interval (default 300 ms). Hold the interact key or Shift to suspend repeats.`n`nRepeating LMB clicks at the cursor and may move your character or click menus. For interaction alone, bind a separate key such as F in the game.`n`nThe interact key overrides Pause on click. Stop the macro to edit bindings."},
 
     ; ---------- 技能策略 ----------
     "strategy.off",                 {zh: "禁用", en: "Off"},

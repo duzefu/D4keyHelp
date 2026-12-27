@@ -21,6 +21,7 @@ ProcessSetPriority "High"
 #Include "core/TimerManager.ahk"
 #Include "core/MacroControl.ahk"
 #Include "core/HotkeyManager.ahk"
+#Include "core/Interaction.ahk"
 
 ; GUI模块
 #Include "gui/ModernUI.ahk"

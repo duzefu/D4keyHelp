@@ -74,6 +74,16 @@ How the modes differ:
 - **Keep buff** — watches the skill icon and only re-casts once the buff has dropped, instead of mashing the key
 - **Hold** — keeps the key held down, good for channeled skills
 
+#### Split LMB
+
+In Diablo IV, open **Options → Controls → Key Bindings** and uncheck **Combine Move / Interact / Basic Skill Slot**. For example, bind Move & Interact to LMB and Basic Skill to `5`. Stop the macro, enable **Split LMB**, match **Basic skill** and **Interact** to your game bindings, and choose a skill strategy. The helper leaves game settings unchanged.
+
+- **Keep casting** (default) keeps skills and potions running. Holding the interact key suspends force move, automatic mouse movement and the macro's Shift until release.
+- **Pause macro** pauses combat immediately on press. Releasing the key starts a configurable delay (500 ms by default). Pressing again resets the countdown.
+- **Auto repeat** sends the interact key at the selected interval (300 ms by default, adjustable from 20 to 60000 ms). It skips repeats while you hold the interact key or Shift and stops when you pause or stop the macro or switch away from the game.
+- Select a mouse button or type a single key name such as `F` or `XButton1`. This key takes precedence over **Pause on click**. Repeating LMB clicks at the cursor and may move your character or click menus. For interaction alone, bind a dedicated interact key in both the game and the helper.
+- Each profile stores both bindings. Turning Split LMB off restores the previous LMB skill key. Turning it back on restores your split settings.
+
 ### 2. Extra Settings
 
 | Feature | Default key | Default interval | Description |

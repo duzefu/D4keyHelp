@@ -9,66 +9,63 @@ CreateExtraSettings() {
     global healthStatusText
 
     ; Row 1: 按住Shift + 调试日志
-    shiftCheck := myGui.AddCheckbox("x35 y420 w120 h22" MUI_CardBg, L("extra.shift"))
+    shiftCheck := myGui.AddCheckbox("x32 y420 w165 h22 -Wrap" MUI_CardBg, L("extra.shift"))
     shiftCheck.OnEvent("Click", ToggleShift)
     debugLogCheck := myGui.AddCheckbox("x290 y420 w100 h22 Checked" MUI_CardBg, L("extra.debugLog"))
     debugLogCheck.ToolTip := L("extra.debugLog.tip")
     clearLogButton := ModernButton(myGui, 400, 414, 110, 30, L("extra.clearLog"), "secondary", {radius: 8, fontSize: 9})
 
-    ; Row 2: 翻滚
-    myGui.AddText("x35 y454 w55 h22 right" MUI_CardBg, L("extra.dodge"))
-    dodgeKeyLabel := myGui.AddText("x100 y454 w50 h22" MUI_CardBg, L("extra.key.space"))
-    dodgeEnable := myGui.AddCheckbox("x165 y454 w70 h22" MUI_CardBg, L("common.enable"))
-    myGui.AddText("x250 y454 w100 h22" MUI_CardBg, L("common.intervalMs"))
-    dodgeIntervalEdit := myGui.AddEdit("x355 y452 w90 Number", "1000")
+    ; Row 2–4: 为英文动作名留出整行宽度，三行共用相同的列。
+    for i, action in ["dodge", "potion", "forceMove"] {
+        y := 454 + (i - 1) * 34
+        myGui.AddText("x28 y" y " w96 h22 Right" MUI_CardBg, L("extra." action))
+        myGui.AddText("x276 y" y " w98 h22 -Wrap" MUI_CardBg, L("common.intervalMs"))
+    }
+    dodgeKeyLabel := myGui.AddText("x134 y454 w58 h22 -Wrap" MUI_CardBg, L("extra.key.space"))
+    dodgeEnable := myGui.AddCheckbox("x202 y454 w70 h22 -Wrap" MUI_CardBg, L("common.enable"))
+    dodgeIntervalEdit := myGui.AddEdit("x374 y452 w76 Number", "1000")
     dodgeIntervalUpDown := myGui.AddUpDown("0x80 Range100-60000", 1000)
 
-    ; Row 3: 喝药（含血量检测）
-    myGui.AddText("x35 y488 w55 h22 right" MUI_CardBg, L("extra.potion"))
-    potionKey := myGui.AddHotkey("x100 y486 w50 h22", "q")
-    potionEnable := myGui.AddCheckbox("x165 y488 w70 h22" MUI_CardBg, L("common.enable"))
-    myGui.AddText("x250 y488 w100 h22" MUI_CardBg, L("common.intervalMs"))
-    potionIntervalEdit := myGui.AddEdit("x355 y486 w90 Number", "15000")
+    potionKey := myGui.AddHotkey("x134 y486 w58 h22", "q")
+    potionEnable := myGui.AddCheckbox("x202 y488 w70 h22 -Wrap" MUI_CardBg, L("common.enable"))
+    potionIntervalEdit := myGui.AddEdit("x374 y486 w76 Number", "15000")
     potionIntervalUpDown := myGui.AddUpDown("0x80 Range100-60000", 15000)
-    healthCheckEnable := myGui.AddCheckbox("x455 y488 w85 h22" MUI_CardBg, L("extra.healthCheck"))
+    healthCheckEnable := myGui.AddCheckbox("x460 y488 w88 h22 -Wrap" MUI_CardBg, L("extra.healthCheck"))
     healthCheckEnable.ToolTip := L("extra.healthCheck.tip")
-    healthShieldSafeCheck := myGui.AddCheckbox("x548 y488 w140 h22 Checked" MUI_CardBg, L("extra.shieldSafe"))
+    healthShieldSafeCheck := myGui.AddCheckbox("x552 y488 w140 h22 -Wrap Checked" MUI_CardBg, L("extra.shieldSafe"))
     healthShieldSafeCheck.ToolTip := L("extra.shieldSafe.tip")
 
-    ; Row 4: 强移
-    myGui.AddText("x35 y522 w55 h22 right" MUI_CardBg, L("extra.forceMove"))
-    forceMoveKey := myGui.AddHotkey("x100 y520 w50 h22", "``")
-    forceMoveEnable := myGui.AddCheckbox("x165 y522 w70 h22" MUI_CardBg, L("common.enable"))
-    myGui.AddText("x250 y522 w100 h22" MUI_CardBg, L("common.intervalMs"))
-    forceMoveIntervalEdit := myGui.AddEdit("x355 y520 w90 Number", "50")
+    forceMoveKey := myGui.AddHotkey("x134 y520 w58 h22", "``")
+    forceMoveEnable := myGui.AddCheckbox("x202 y522 w70 h22 -Wrap" MUI_CardBg, L("common.enable"))
+    forceMoveIntervalEdit := myGui.AddEdit("x374 y520 w76 Number", "50")
     forceMoveIntervalUpDown := myGui.AddUpDown("0x80 Range20-60000", 50)
 
     ; Row 5: 鼠标自动移动 + 鼠标点击暂停
-    mouseAutoMoveEnable := myGui.AddCheckbox("x35 y556 w135 h22" MUI_CardBg, L("extra.mouseAutoMove"))
-    mouseAutoMoveIntervalEdit := myGui.AddEdit("x180 y554 w70 Number", "1000")
+    mouseAutoMoveEnable := myGui.AddCheckbox("x32 y556 w164 h22 -Wrap" MUI_CardBg, L("extra.mouseAutoMove"))
+    mouseAutoMoveIntervalEdit := myGui.AddEdit("x202 y554 w76 Number", "1000")
     mouseAutoMoveUpDown := myGui.AddUpDown("0x80 Range100-60000", 1000)
 
-    pauseOnClickEnable := myGui.AddCheckbox("x290 y556 w160 h22" MUI_CardBg, L("extra.pauseOnClick"))
-    pauseOnClickIntervalEdit := myGui.AddEdit("x460 y554 w80 Number", "3000")
+    pauseOnClickEnable := myGui.AddCheckbox("x304 y556 w165 h22 -Wrap" MUI_CardBg, L("extra.pauseOnClick"))
+    pauseOnClickIntervalEdit := myGui.AddEdit("x478 y554 w80 Number", "3000")
     pauseOnClickUpDown := myGui.AddUpDown("0x80 Range500-60000", 3000)
 
     ; Row 6: 罗盘专用 + 自动嬗变
-    compassEnable := myGui.AddCheckbox("x35 y590 w120 h22" MUI_CardBg, L("extra.compass"))
-    myGui.AddText("x165 y590 w100 h22" MUI_CardBg, L("common.intervalMs"))
-    compassIntervalEdit := myGui.AddEdit("x270 y588 w90 Number", "65000")
+    compassEnable := myGui.AddCheckbox("x32 y590 w142 h22 -Wrap" MUI_CardBg, L("extra.compass"))
+    myGui.AddText("x180 y590 w98 h22 -Wrap" MUI_CardBg, L("common.intervalMs"))
+    compassIntervalEdit := myGui.AddEdit("x278 y588 w84 Number", "65000")
     compassUpDown := myGui.AddUpDown("0x80 Range1000-600000", 65000)
-    upgradeYellowEnable := myGui.AddCheckbox("x382 y590 w114 h22" MUI_CardBg, L("extra.upgradeYellow"))
-    ModernButton(myGui, 500, 584, 128, 30, L("extra.transmute"), "soft", {radius: 8, fontSize: 9}).OnEvent("Click", AutoTransmute)
-    helpButton := ModernButton(myGui, 634, 584, 30, 30, "?", "secondary", {radius: 15, fontSize: 10})
+    upgradeYellowEnable := myGui.AddCheckbox("x374 y590 w124 h22 -Wrap" MUI_CardBg, L("extra.upgradeYellow"))
+    ModernButton(myGui, 504, 584, 150, 30, L("extra.transmute"), "soft", {radius: 8, fontSize: 9}).OnEvent("Click", AutoTransmute)
+    helpButton := ModernButton(myGui, 662, 584, 30, 30, "?", "secondary", {radius: 15, fontSize: 10})
     helpButton.OnEvent("Click", OpenTransmuteHelp)
     helpButton.ctrl.ToolTip := L("extra.transmuteHelp.tip")
 
     ; Row 7: 血量阈值 + 检测血球
-    myGui.AddText("x35 y624 w95 h22 right" MUI_CardBg, L("extra.threshold"))
-    healthThresholdEdit := myGui.AddEdit("x138 y622 w50 Number", "50")
+    myGui.AddText("x28 y624 w96 h22 Right" MUI_CardBg, L("extra.threshold"))
+    healthThresholdEdit := myGui.AddEdit("x134 y622 w58 Number", "50")
     healthThresholdEdit.ToolTip := L("extra.threshold.tip")
     healthThresholdUpDown := myGui.AddUpDown("0x80 Range5-95", 50)
-    myGui.AddText("x192 y624 w20 h22" MUI_CardBg, "%")
+    myGui.AddText("x196 y624 w20 h22" MUI_CardBg, "%")
     healthTestButton := ModernButton(myGui, 220, 618, 100, 30, L("extra.testGlobe"), "secondary", {radius: 8, fontSize: 9})
     healthTestButton.ToolTip := L("extra.testGlobe.tip")
     healthStatusText := myGui.AddText("x330 y624 w355 h22" MUI_CardBg, L("extra.healthUnknown"))

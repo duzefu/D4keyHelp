@@ -61,7 +61,8 @@ SaveSettings(*) {
         SaveUtilitySettings(settingsFile, prefix)
         SaveCompassSettings(settingsFile, prefix)
 
-        statusBar.Text := L("status.settingsSaved", presetNames[currentPreset])
+        problem := splitControls.enable.Value ? SplitBindingError() : ""
+        statusBar.Text := problem != "" ? problem : L("status.settingsSaved", presetNames[currentPreset])
         DebugLog("所有设置已保存到: " settingsFile " [预设" . currentPreset . ": " . presetNames[currentPreset] . "]")
     } catch as err {
         statusBar.Text := L("status.settingsSaveFailed", err.Message)
@@ -357,6 +358,15 @@ SaveMouseSettings(file, prefix := "") {
     for slot, keyName in Map("left", "LeftClickKey", "right", "RightClickKey")
         IniWrite(GetMouseSlotKey(mouseControls.%slot%.key), file, section, keyName)
 
+    IniWrite(splitControls.enable.Value, file, section, "SplitLeftClick")
+    IniWrite(splitControls.alternateKey, file, section, "AlternateLeftClickKey")
+    key := ResolveMouseSlotKey(splitControls.key)
+    mode := splitControls.mode.Value
+    IniWrite(key != "" ? key : splitControls.key.lastValidKey, file, section, "InteractKey")
+    IniWrite(key = "" && mode = INTERACT_REPEAT ? INTERACT_MANUAL : mode, file, section, "InteractMode")
+    IniWrite(InteractionDelay(splitControls.delay.Value), file, section, "InteractResumeDelay")
+    IniWrite(InteractionInterval(splitControls.interval.Value), file, section, "InteractInterval")
+
     ; 保存左键设置（策略式）
     IniWrite(mouseControls.left.strategy.Value, file, section, "LeftClickStrategy")
     IniWrite(mouseControls.left.interval.Value, file, section, "LeftClickInterval")
@@ -572,6 +582,21 @@ LoadMouseSettings(file, prefix := "") {
             key := GetKeyName(IniRead(file, section, keyName, MOUSE_SLOT_DEFAULTS[slot]))
             SetMouseSlotKey(mouseControls.%slot%.key, key != "" ? key : MOUSE_SLOT_DEFAULTS[slot])
         }
+
+        ; 两种模式各自保留技能键。旧预设没有拆分项，不能沿用上一套的状态。
+        splitControls.enable.Value := IniReadInt(file, section, "SplitLeftClick", 0) = 1
+        alternate := GetKeyName(IniRead(file, section, "AlternateLeftClickKey", ""))
+        splitControls.alternateKey := alternate = "" && splitControls.enable.Value ? "LButton" : alternate
+        key := GetKeyName(IniRead(file, section, "InteractKey", ""))
+        SetMouseSlotKey(splitControls.key, key != "" ? key : "LButton")
+        mode := IniReadInt(file, section, "InteractMode", INTERACT_MANUAL)
+        ; 配置键损坏时不能把自动连点静默改为点击鼠标左键。
+        if (mode = INTERACT_REPEAT && key = "")
+            mode := INTERACT_MANUAL
+        splitControls.mode.Choose(mode = INTERACT_PAUSE || mode = INTERACT_REPEAT ? mode : INTERACT_MANUAL)
+        splitControls.delay.Value := InteractionDelay(IniReadInt(file, section, "InteractResumeDelay", 500))
+        splitControls.interval.Value := InteractionInterval(IniReadInt(file, section, "InteractInterval", 300))
+        UpdateSplitLayout()
 
         ; 加载左键设置（兼容旧格式）
         leftStrategy := ReadStrategyValue(file, section, "LeftClick", "左键")
