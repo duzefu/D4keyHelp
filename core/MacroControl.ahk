@@ -3,7 +3,7 @@
  * 切换宏运行状态
  */
 ToggleMacro(*) {
-    global isRunning, isPaused, previouslyPaused, mouseAutoMoveEnabled, mouseAutoMove
+    global isRunning, isPaused, tabPaused, mouseAutoMoveEnabled, mouseAutoMove
     global compassEnabled, compassControl
 
     global temporaryPaused
@@ -23,7 +23,7 @@ ToggleMacro(*) {
     if isRunning {
         ; 重置暂停状态
         isPaused := false
-        previouslyPaused := false
+        tabPaused := false
 
         ; 启动前先确保没有残留的按下状态（上次异常退出等）
         ReleaseAllKeys()
@@ -51,7 +51,7 @@ ToggleMacro(*) {
     } else {
         ; 确保重置所有状态
         isPaused := false
-        previouslyPaused := false
+        tabPaused := false
         UpdateStatus("stopped", L("bar.macroStopped"))
 
         ; 确保释放所有按键
@@ -67,22 +67,27 @@ ToggleMacro(*) {
  * 宏未运行时不处理；同时清掉"鼠标点击临时暂停"，避免两种暂停状态叠在一起
  */
 ToggleTabPause() {
-    global isRunning, isPaused, temporaryPaused, interacting
+    global isRunning, isPaused, tabPaused, temporaryPaused, interacting
 
     if !isRunning
         return
 
-    isPaused := !isPaused
+    ; 刚切回前台时，CheckWindow 可能还没解除失焦暂停。
+    tabPaused := !tabPaused
+    isPaused := tabPaused
     temporaryPaused := false
     interacting := false
 
     if isPaused {
         StopAllTimers()
         UpdateStatus("paused", L("bar.macroPaused"))
+        DebugLog("Tab 切换暂停: 暂停")
     } else if StartAllTimers() {
         UpdateStatus("running", L("bar.macroResumed"))
+        DebugLog("Tab 切换暂停: 继续")
+    } else {
+        DebugLog("Tab 解除地图暂停，定时器未启动: 临时暂停=" temporaryPaused "，交互=" interacting "，嬗变=" isAutoTransmuting)
     }
-    DebugLog("Tab 切换暂停: " . (isPaused ? "暂停" : "继续"))
 }
 
 /**

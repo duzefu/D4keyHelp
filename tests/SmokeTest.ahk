@@ -324,7 +324,7 @@ CheckSplitLayout() {
 }
 
 TestSplitInteraction() {
-    global isRunning, isPaused, previouslyPaused, interacting, temporaryPaused
+    global isRunning, isPaused, tabPaused, interacting, temporaryPaused
     file := A_ScriptDir "\split-" A_TickCount ".ini"
     original := A_ScriptDir "\settings.ini"
     prefix := GetPresetPrefix()
@@ -433,14 +433,15 @@ TestSplitInteraction() {
         ToggleTabPause()
         EndInteraction()
         ResumeAfterClickPause()
-        if (!isPaused || temporaryPaused || interacting)
+        if (!tabPaused || !isPaused || temporaryPaused || interacting)
             throw Error("交互松开覆盖了 Tab 暂停")
+        tabPaused := false
         isPaused := false
         BeginInteraction()
         EndInteraction()
         OnWindowChange(false)
         ResumeAfterClickPause()
-        if (!isPaused || previouslyPaused || interacting || temporaryPaused)
+        if (!isPaused || tabPaused || interacting || temporaryPaused)
             throw Error("失焦后错误恢复")
         ToggleMacro()
         ResumeAfterClickPause()
@@ -462,6 +463,62 @@ try {
     Append "左键拆分、预设、冲突与交互暂停正常"
 } catch as err {
     Append "左键拆分失败: " err.Message " @" err.File ":" err.Line
+}
+
+; 直接送入按下/松开序列，不向游戏发送 Tab。检查完定时器就停掉，避免触发战斗动作。
+TestMapTab() {
+    global isRunning, isPaused, tabPaused
+    oldStrategy := skillControls[1].strategy.Value
+    Critical "On"
+    try {
+        skillControls[1].strategy.Choose(2)
+        isRunning := true
+        if (!StartAllTimers() || !boundSkillTimers.Has(1))
+            throw Error("未能启动测试用技能定时器")
+        OnMapTab(true, true)
+        ; 模拟切窗时漏收 Tab Up，窗口检查应在键已松开时清除标记。
+        CheckWindow()
+        if (mapTabHeld || isPaused || tabPaused)
+            throw Error("系统切窗键触发了地图暂停或未解锁")
+
+        OnMapTab(true)
+        OnMapTab(true)
+        if (!tabPaused || !isPaused || boundSkillTimers.Count)
+            throw Error("按住 Tab 未保持暂停")
+        OnMapTab(false)
+        OnMapTab(true)
+        OnMapTab(false)
+        if (tabPaused || isPaused || !boundSkillTimers.Has(1))
+            throw Error("快速关图后未恢复技能定时器")
+
+        ; 切回游戏后，在下一次窗口检查之前立刻开图。
+        OnWindowChange(false)
+        OnMapTab(true)
+        OnMapTab(false)
+        OnWindowChange(true)
+        OnWindowChange(false)
+        OnWindowChange(true)
+        if (!tabPaused || !isPaused || boundSkillTimers.Count)
+            throw Error("窗口激活覆盖了地图暂停")
+        OnMapTab(true)
+        OnMapTab(false)
+        if (tabPaused || isPaused || !boundSkillTimers.Has(1))
+            throw Error("切窗后关图未恢复技能定时器")
+    } finally {
+        isRunning := false
+        isPaused := false
+        tabPaused := false
+        OnMapTab(false)
+        StopAllTimers()
+        skillControls[1].strategy.Choose(oldStrategy)
+        Critical "Off"
+    }
+}
+try {
+    TestMapTab()
+    Append "Tab 长按、快速开关地图、切窗与技能定时器恢复正常"
+} catch as err {
+    Append "Tab 地图暂停失败: " err.Message " @" err.Line
 }
 
 SetTimer(Quit, -1500)

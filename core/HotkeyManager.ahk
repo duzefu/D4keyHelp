@@ -70,7 +70,18 @@ UpdateStartStopHotkeyUi() {
     }
 }
 
-; ---------- 热键防抖 ----------
+; 游戏会收到每次独立的 Tab，不能用启停键的最小间隔或长按超时过滤它。
+OnMapTab(down, systemSwitch := false) {
+    global mapTabHeld
+    if (down = mapTabHeld)
+        return
+    mapTabHeld := down
+    ; Alt+Tab 和 Win+Tab 由系统切换窗口，不改变地图暂停状态。
+    if (down && !systemSwitch)
+        ToggleTabPause()
+}
+
+; ---------- 启停热键防抖 ----------
 ; 日志里多次出现"按一次 F1，同一秒内 停止→运行 各切一次"，宏看起来像没停。原因有两类：
 ;   1) 按住稍久，系统按键自动连发（首次连发延迟约 250~1000ms，之后每 ~33ms 一次）
 ;   2) 键盘/鼠标按键抖动，一次按下产生多个按下事件（通常几十毫秒内）
@@ -82,7 +93,7 @@ UpdateStartStopHotkeyUi() {
 
 /**
  * 判断这次按下是否应当生效
- * @param {String} keyName - 键名（不带修饰符，如 F1 / Tab / XButton1）
+ * @param {String} keyName - 键名（不带修饰符，如 F1 / XButton1）
  * @param {Integer} minIntervalMs - 两次生效的最小间隔
  * @returns {Boolean} true=生效，false=视为重复按下而忽略
  */

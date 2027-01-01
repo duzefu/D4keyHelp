@@ -16,6 +16,10 @@ CheckWindow() {
             lastHookRefresh := A_TickCount
     }
 
+    ; 钩子丢失松开事件时也能解锁，长按期间不按超时强制解锁。
+    if (mapTabHeld && !GetKeyState("Tab"))
+        OnMapTab(false)
+
     ; 松开事件可能发生在切窗期间，不能一直保持交互状态。
     if (currentState && interacting && interactKey != ""
         && !GetKeyState(interactKey, "P") && !GetKeyState(interactKey))
@@ -63,20 +67,19 @@ RefreshInputHooks(reason) {
  * @param {Boolean} isActive - 暗黑4窗口是否激活
  */
 OnWindowChange(isActive) {
-    global isRunning, isPaused, previouslyPaused, interacting, temporaryPaused
+    global isRunning, isPaused, interacting, temporaryPaused
 
-    if (!isActive) {  ; 窗口失去焦点
-        if (isRunning) {
-            interacting := false
-            temporaryPaused := false
-            previouslyPaused := isPaused
-            if (!isPaused) {
-                StopAllTimers()
-                isPaused := true
-                UpdateStatus("pausedWindow", L("bar.windowInactive"))
-            }
+    if !isRunning
+        return
+    if !isActive {
+        interacting := false
+        temporaryPaused := false
+        if !isPaused {
+            isPaused := true
+            StopAllTimers()
+            UpdateStatus("pausedWindow", L("bar.windowInactive"))
         }
-    } else if (isRunning && isPaused && !previouslyPaused) {  ; 窗口获得焦点且之前不是手动暂停
+    } else if (isPaused && !tabPaused) {  ; 切回前台不能解除地图暂停
         isPaused := false
         if StartAllTimers()
             UpdateStatus("running", L("bar.windowActive"))

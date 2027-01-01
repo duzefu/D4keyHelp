@@ -5,17 +5,16 @@
 *F3::AutoTransmute()
 #MaxThreadsPerHotkey 1
 
-; Tab：开/关地图时暂停/继续宏
-;   ~ ：原生 Tab 直接放行给游戏（不再由脚本补发，避免顺序/丢键问题）
-;   * ：按住 Shift/Ctrl/Alt 时也触发。之前写成 Tab:: 时，只要修饰键处于按下状态
-;       （开启 Shift 选项时 SendKey 会短暂按住 Shift，玩家也可能按着 Shift），
-;       热键就不触发而 Tab 照样进游戏 —— 地图打开了宏却没暂停，之后暂停状态整体反相
-;   防抖：按住期间的自动连发、按键抖动都只算一次（见 HotkeyDebounceAccept）
+; 原生 Tab 透传给游戏，施法按住 Shift 时仍能触发。切换期间的按键按顺序排队。
 ~*Tab::{
-    global HOTKEY_DEBOUNCE_TAB_MS
-    if HotkeyDebounceAccept("Tab", HOTKEY_DEBOUNCE_TAB_MS)
-        ToggleTabPause()
+    Critical "On"
+    OnMapTab(true, GetKeyState("Alt", "P") || GetKeyState("LWin", "P") || GetKeyState("RWin", "P"))
 }
+
+; 按下回调可能还在排队，不能用按住标记过滤 Up 事件。
+; 即使切窗后才松开，也只清除游戏内按下的标记，不切换宏。
+#HotIf
+~*Tab Up::OnMapTab(false)
 
 ; 交互键由独立热键处理，避免再次转发或触发点击暂停。
 #HotIf WinActive("ahk_class Diablo IV Main Window Class") && interactKey != "LButton"

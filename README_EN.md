@@ -128,7 +128,7 @@ The top of the window holds four independent profiles, **Profile 1–4** by defa
 | :---: | --- |
 | **F1** | Start / stop the combat macro (rebindable from the bottom bar) |
 | **F3** | Auto transmute; press again while running to cancel |
-| **Tab** | Pauses the macro while the map is open, resumes when it closes (may not always work) |
+| **Tab** | Press once to open the map and pause the macro. Release and press again to close the map and resume. Holding Tab counts as one press. |
 | **LMB / RMB** | With **Pause on click** enabled, a manual click pauses the macro temporarily |
 
 ---
@@ -183,7 +183,7 @@ Illustration
 - The pixel-detection features (Keep buff, auto transmute) are tuned for a **2K resolution** and the default UI layout
 - HP check derives the globe's position from the screen size; other resolutions should work but are untested. If detection looks off, click **Test globe** and check the result in the status bar
 - All hotkeys **only work while the Diablo IV window is active**; the macro pauses automatically when you switch away
-- Tab pausing may not always work
+- The helper tracks Tab presses and cannot see whether the map is open. Closing it with Esc or the mouse can put the macro out of sync. If the macro stays paused after you close the map, press the start/stop hotkey (F1 by default) to stop it, then press again to restart.
 
 ---
 

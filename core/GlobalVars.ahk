@@ -7,7 +7,8 @@ global LOG_MAX_BYTES := 2 * 1024 * 1024  ; 单个日志文件大小上限，超�
 global logWriteCount := 0                ; 写入计数（用于降低大小检查频率）
 global isRunning := false
 global isPaused := false
-global previouslyPaused := false
+global tabPaused := false          ; 地图暂停独立于窗口失焦暂停
+global mapTabHeld := false         ; 同一次按住 Tab 只切换一次
 
 ; GUI相关变量
 global myGui := ""
@@ -34,7 +35,6 @@ global isAutoTransmuting := false    ; 自动嬗变运行状态（F3再次按下
 
 ; 热键防抖（见 core/HotkeyManager.ahk 的 HotkeyDebounceAccept）
 global HOTKEY_DEBOUNCE_STARTSTOP_MS := 300   ; 启停键两次生效的最小间隔
-global HOTKEY_DEBOUNCE_TAB_MS := 150         ; Tab 两次生效的最小间隔
 global HOTKEY_HOLD_TIMEOUT_MS := 1500        ; 按住超过这么久仍没检测到松开，就强制解锁（防止松开事件丢失导致热键锁死）
 global hotkeyDebounceHeld := Map()           ; 键名 -> 是否处于"已触发、等待松开"状态
 global hotkeyDebounceLast := Map()           ; 键名 -> 上次生效时间
